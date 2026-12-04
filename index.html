@@ -327,10 +327,13 @@ $('csv').onclick=()=>{const cell=v=>{let s=String(v);if(/^[=+\-@]/.test(s))s="'"
 
 $('day').value=today();tab('sell');drawCart();drawStock();drawReport();
 /* camera */
-let cam=null,camBusy=false,lastCode='',lastSeen=0;
+let cam=null,camBusy=false,lastCode='',lastSeen=0,actx=null;
+function beep(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+ const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='sine';o.frequency.value=1200;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.12);
+ o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.13)}catch(e){}}
 async function stopCam(){const c=cam;cam=null;$('cambox').hidden=true;if(c){try{await c.stop();c.clear()}catch(e){}}}
 async function startCam(onCode){
- if(camBusy)return;camBusy=true;
+ if(camBusy)return;camBusy=true;try{actx=actx||new(window.AudioContext||window.webkitAudioContext);actx.resume()}catch(e){}
  try{await stopCam();
   if(!window.Html5Qrcode)return say('ໂຫຼດຕົວອ່ານບາໂຄດບໍ່ໄດ້. ກວດອິນເຕີເນັດ ແລ້ວໂຫຼດໜ້າໃໝ່.',true);
   $('cambox').hidden=false;lastCode='';
@@ -339,7 +342,7 @@ async function startCam(onCode){
   await c.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.floor(w*.85),height:Math.floor(h*.45)})},code=>{
    if(cam!==c)return;const t=Date.now(),same=code===lastCode&&t-lastSeen<1500;
    if(code===lastCode)lastSeen=t;           /* held in view: count once */
-   if(same)return;lastCode=code;lastSeen=t;navigator.vibrate?.(80);onCode(code)},()=>{});
+   if(same)return;lastCode=code;lastSeen=t;navigator.vibrate?.(80);beep();onCode(code)},()=>{});
   cam=c;$('cambox').scrollIntoView({block:'nearest'});
  }catch(e){$('cambox').hidden=true;say('ເປີດກ້ອງບໍ່ໄດ້. ອະນຸຍາດໃຫ້ໃຊ້ກ້ອງ ແລະ ເປີດຜ່ານລິ້ງ https.',true)}
  finally{camBusy=false}}
