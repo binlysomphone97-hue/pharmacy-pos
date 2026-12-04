@@ -21,6 +21,7 @@ input,select,button,textarea{font:inherit;color:inherit;border:1px solid var(--l
 button{cursor:pointer}button.p{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700}
 button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 nav{display:flex;gap:6px;margin-bottom:12px}nav button[aria-current=true]{background:var(--acc);color:var(--on)}
+#pcam:not([hidden]){display:flex}
 .box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px;min-width:0}
 .sell{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
 @media(max-width:700px){.sell{grid-template-columns:minmax(0,1fr)}}
@@ -45,6 +46,7 @@ th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);white-spac
 <div id="state" class="warn" role="status">ກຳລັງໂຫຼດ...</div>
 <section id="setup" class="box" hidden><h2>ຕັ້ງຄ່າຖານຂໍ້ມູນ (ເຮັດຄັ້ງດຽວຕໍ່ເຄື່ອງ)</h2><div class="mute">ວາງຂໍ້ຄວາມ firebaseConfig ທີ່ໄດ້ຈາກ Firebase ທັງໝົດລົງຊ່ອງນີ້</div><textarea id="cfg" rows="8" style="width:100%" aria-label="firebaseConfig"></textarea><div class="row"><button class="p" id="cfgsave">ບັນທຶກ</button></div></section>
 <section id="login" class="box" hidden><h2>ເຂົ້າສູ່ລະບົບ</h2><div class="form"><label>ອີເມວ<input id="l-email" type="email" autocomplete="username"></label><label>ລະຫັດຜ່ານ<input id="l-pass" type="password" autocomplete="current-password"></label></div><div class="row"><button class="p" id="l-go">ເຂົ້າສູ່ລະບົບ</button></div><div id="lmsg" class="bad"></div></section>
+<div id="pcam" hidden style="position:fixed;inset:0;background:#000;z-index:50;flex-direction:column"><video id="pvid" playsinline muted autoplay style="flex:1;min-height:0;width:100%;object-fit:cover"></video><div style="display:flex;gap:12px;padding:14px;justify-content:center;background:#000"><button type="button" id="pshot" style="font-size:18px;padding:12px 28px">📷 ຖ່າຍ</button><button type="button" id="pclose" style="font-size:18px;padding:12px 20px">ປິດ</button></div></div>
 <div id="app" hidden>
 <nav><button data-tab="sell">ຂາຍ</button><button data-tab="stock">ສິນຄ້າ / ສະຕັອກ</button><button data-tab="report">ຍອດຂາຍ</button></nav>
 <div id="msg" role="alert"></div>
@@ -138,7 +140,7 @@ scannerFix($('scan'));scannerFix($('f-barcode'));
 function tab(name){for(const s of ['sell','stock','report'])$(s).hidden=s!==name;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===name));
  if(name==='sell'){if(typeof drawQuick==='function'&&ready)drawQuick()}}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{stopCam();closeIn();say('');tab(b.dataset.tab)});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{stopCam();pcamStop();closeIn();say('');tab(b.dataset.tab)});
 
 const hasPack=p=>p.packSize>1&&p.packPrice>0;
 const pieces=(id,skip)=>cart.reduce((a,l)=>a+(l.id===id&&l!==skip?l.qty*l.size:0),0);
@@ -269,12 +271,23 @@ let formLots=[{q:'',exp:''}],formImg='';
 const imgOk=s=>typeof s==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
 function drawImg(){const ok=imgOk(formImg),i=$('imgprev');i.hidden=!ok;if(ok)i.src=formImg;$('delimg').hidden=!ok}
 $('pickimg').onclick=()=>$('f-img').click();
-$('camimg').onclick=()=>$('f-cam').click();
+let pstream=null;
+function pcamStop(){if(pstream){pstream.getTracks().forEach(t=>t.stop());pstream=null}$('pcam').hidden=true;$('pvid').srcObject=null}
+$('camimg').onclick=async()=>{
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('f-cam').click();return}
+ try{stopCam()}catch(e){}
+ try{pstream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  const v=$('pvid');v.srcObject=pstream;$('pcam').hidden=false;try{await v.play()}catch(e){}}
+ catch(e){pcamStop();$('f-cam').click()}};
+$('pclose').onclick=pcamStop;
+$('pshot').onclick=async()=>{const v=$('pvid');if(!v.videoWidth)return;
+ try{const bmp=await createImageBitmap(v);pcamStop();await setImg(bmp)}catch(e){pcamStop();say('ຖ່າຍຮູບບໍ່ສຳເລັດ. ລອງໃໝ່.',true)}};
 $('delimg').onclick=()=>{formImg='';drawImg()};
 /* shrink to a 128px square so it stays small enough to sync (about 5 KB) */
-$('f-img').onchange=$('f-cam').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const bmp=await createImageBitmap(f),n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),m=Math.min(bmp.width,bmp.height);
+async function setImg(bmp){const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),m=Math.min(bmp.width,bmp.height);
   x.fillStyle='#fff';x.fillRect(0,0,n,n);x.drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,n,n);formImg=c.toDataURL('image/jpeg',.72);drawImg()}
+$('f-img').onchange=$('f-cam').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{await setImg(await createImageBitmap(f))}
  catch(err){say('ອ່ານຮູບບໍ່ໄດ້. ລອງຮູບອື່ນ.',true)}};
 function drawLots(){const box=$('lotsbox');box.textContent='';
  formLots.forEach((l,i)=>{const r=document.createElement('div');r.className='row';
