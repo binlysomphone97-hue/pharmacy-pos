@@ -81,7 +81,7 @@ th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);white-spac
   </div>
   <h2 style="margin-top:12px">ສະຕັອກ ແລະ ວັນໝົດອາຍຸ (ແຍກຕາມລັອດ)</h2><div id="lotsbox"></div><div class="row"><button type="button" id="addlot">+ ເພີ່ມລັອດ</button></div>
   <div class="row"><label><input type="checkbox" id="f-pin"> ໃສ່ເປັນປຸ່ມຂາຍດ່ວນ</label></div>
-  <div class="row"><b>ຮູບສິນຄ້າ</b><img id="imgprev" alt="" hidden style="width:56px;height:56px;object-fit:cover;border-radius:6px"><input type="file" id="f-img" accept="image/*" hidden><button type="button" id="pickimg">ຖ່າຍ / ເລືອກຮູບ</button><button type="button" id="delimg" hidden>ລຶບຮູບ</button></div>
+  <div class="row"><b>ຮູບສິນຄ້າ</b><img id="imgprev" alt="" hidden style="width:56px;height:56px;object-fit:cover;border-radius:6px"><input type="file" id="f-img" accept="image/*" hidden><input type="file" id="f-cam" accept="image/*" capture="environment" hidden><button type="button" id="camimg">📷 ຖ່າຍຮູບ</button><button type="button" id="pickimg">🖼 ເລືອກຈາກຄັງຮູບ</button><button type="button" id="delimg" hidden>ລຶບຮູບ</button></div>
   <h2 style="margin-top:12px">ຂາຍສົ່ງເປັນແພັກ / ແກັດ (ຖ້າບໍ່ມີ ໃຫ້ປະຫວ່າງ)</h2>
   <div class="mute">ຕົ້ນທຶນ, ລາຄາຂາຍ ແລະ ສະຕັອກຂ້າງເທິງ ແມ່ນຂອງ 1 ຫົວໜ່ວຍຍ່ອຍ</div><div class="form">
   <label>1 ແພັກມີຈັກຫົວໜ່ວຍຍ່ອຍ<input id="f-packSize" type="number" min="2" step="1"></label>
@@ -269,9 +269,10 @@ let formLots=[{q:'',exp:''}],formImg='';
 const imgOk=s=>typeof s==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
 function drawImg(){const ok=imgOk(formImg),i=$('imgprev');i.hidden=!ok;if(ok)i.src=formImg;$('delimg').hidden=!ok}
 $('pickimg').onclick=()=>$('f-img').click();
+$('camimg').onclick=()=>$('f-cam').click();
 $('delimg').onclick=()=>{formImg='';drawImg()};
 /* shrink to a 128px square so it stays small enough to sync (about 5 KB) */
-$('f-img').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+$('f-img').onchange=$('f-cam').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const bmp=await createImageBitmap(f),n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),m=Math.min(bmp.width,bmp.height);
   x.fillStyle='#fff';x.fillRect(0,0,n,n);x.drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,n,n);formImg=c.toDataURL('image/jpeg',.72);drawImg()}
  catch(err){say('ອ່ານຮູບບໍ່ໄດ້. ລອງຮູບອື່ນ.',true)}};
