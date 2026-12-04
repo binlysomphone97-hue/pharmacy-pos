@@ -17,7 +17,7 @@
 body{background:var(--bg);color:var(--fg);font:15px/1.7 'Noto Sans Lao','Phetsarath OT',sans-serif;padding:12px 16px 40px}
 main{max-width:1000px;margin:auto}
 h1{font-size:19px;margin:0 0 8px}h2{font-size:16px;margin:0 0 8px}
-input,select,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:8px 10px;max-width:100%}
+input,select,button,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:8px 10px;max-width:100%}
 button{cursor:pointer}button.p{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700}
 button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 nav{display:flex;gap:6px;margin-bottom:12px}nav button[aria-current=true]{background:var(--acc);color:var(--on)}
@@ -32,8 +32,9 @@ th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);white-spac
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.form label{display:grid;font-size:13px}.form input{width:100%}
 #msg{min-height:1.7em;font-weight:500}
-#quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;margin-top:8px}
-.key{display:flex;flex-direction:column;justify-content:space-between;text-align:left;min-height:68px;line-height:1.4;padding:6px 8px;overflow-wrap:anywhere;touch-action:manipulation}.key.in{border:2px solid var(--acc)}
+#quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+.key{display:flex;flex-direction:row;align-items:stretch;justify-content:space-between;gap:6px;text-align:left;min-height:72px;line-height:1.4;padding:6px 8px;overflow-wrap:anywhere;touch-action:manipulation}.key.in{border:2px solid var(--acc)}
+.key .t{display:flex;flex-direction:column;justify-content:space-between;min-width:0;flex:1}.key img{width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none;align-self:center}
 #bar{position:sticky;bottom:0;background:var(--card);border:2px solid var(--acc);border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .pick{display:block;width:100%;text-align:left;margin-top:4px}
 #receipt{max-width:340px;font-size:13px}
@@ -41,7 +42,10 @@ th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);white-spac
 </style>
 <main>
 <h1>ຮ້ານຂາຍຢາ 1 ໝ້ວຍ ໄຊຍະເສນ</h1>
-<div id="state" class="warn" role="status">ກຳລັງໂຫຼດຂໍ້ມູນ...</div>
+<div id="state" class="warn" role="status">ກຳລັງໂຫຼດ...</div>
+<section id="setup" class="box" hidden><h2>ຕັ້ງຄ່າຖານຂໍ້ມູນ (ເຮັດຄັ້ງດຽວຕໍ່ເຄື່ອງ)</h2><div class="mute">ວາງຂໍ້ຄວາມ firebaseConfig ທີ່ໄດ້ຈາກ Firebase ທັງໝົດລົງຊ່ອງນີ້</div><textarea id="cfg" rows="8" style="width:100%" aria-label="firebaseConfig"></textarea><div class="row"><button class="p" id="cfgsave">ບັນທຶກ</button></div></section>
+<section id="login" class="box" hidden><h2>ເຂົ້າສູ່ລະບົບ</h2><div class="form"><label>ອີເມວ<input id="l-email" type="email" autocomplete="username"></label><label>ລະຫັດຜ່ານ<input id="l-pass" type="password" autocomplete="current-password"></label></div><div class="row"><button class="p" id="l-go">ເຂົ້າສູ່ລະບົບ</button></div><div id="lmsg" class="bad"></div></section>
+<div id="app" hidden>
 <nav><button data-tab="sell">ຂາຍ</button><button data-tab="stock">ສິນຄ້າ / ສະຕັອກ</button><button data-tab="report">ຍອດຂາຍ</button></nav>
 <div id="msg" role="alert"></div>
 <div class="box" id="cambox" hidden><div id="reader" style="max-width:420px"></div><div class="row"><button type="button" id="camstop">ປິດກ້ອງ</button></div></div>
@@ -73,10 +77,11 @@ th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);white-spac
   <label>ຊື່ສິນຄ້າ<input id="f-name" required></label>
   <label>ຕົ້ນທຶນ (ກີບ)<input id="f-cost" type="number" min="0" required></label>
   <label>ລາຄາຂາຍ (ກີບ)<input id="f-price" type="number" min="0" required></label>
-  <label>ຈຳນວນໃນສະຕັອກ<input id="f-stock" type="number" min="0" step="1" required></label>
   <label>ເຕືອນເມື່ອເຫຼືອ<input id="f-low" type="number" min="0" value="5"></label>
-  <label>ວັນໝົດອາຍຸ<input id="f-expiry" type="date"></label></div>
+  </div>
+  <h2 style="margin-top:12px">ສະຕັອກ ແລະ ວັນໝົດອາຍຸ (ແຍກຕາມລັອດ)</h2><div id="lotsbox"></div><div class="row"><button type="button" id="addlot">+ ເພີ່ມລັອດ</button></div>
   <div class="row"><label><input type="checkbox" id="f-pin"> ໃສ່ເປັນປຸ່ມຂາຍດ່ວນ</label></div>
+  <div class="row"><b>ຮູບສິນຄ້າ</b><img id="imgprev" alt="" hidden style="width:56px;height:56px;object-fit:cover;border-radius:6px"><input type="file" id="f-img" accept="image/*" hidden><button type="button" id="pickimg">ຖ່າຍ / ເລືອກຮູບ</button><button type="button" id="delimg" hidden>ລຶບຮູບ</button></div>
   <h2 style="margin-top:12px">ຂາຍສົ່ງເປັນແພັກ / ແກັດ (ຖ້າບໍ່ມີ ໃຫ້ປະຫວ່າງ)</h2>
   <div class="mute">ຕົ້ນທຶນ, ລາຄາຂາຍ ແລະ ສະຕັອກຂ້າງເທິງ ແມ່ນຂອງ 1 ຫົວໜ່ວຍຍ່ອຍ</div><div class="form">
   <label>1 ແພັກມີຈັກຫົວໜ່ວຍຍ່ອຍ<input id="f-packSize" type="number" min="2" step="1"></label>
@@ -89,12 +94,18 @@ th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);white-spac
 </section>
 
 <section id="report" hidden>
- <div class="box"><h2>ສຳຮອງຂໍ້ມູນ</h2><div class="mute">ຄວນດາວໂຫຼດໄຟລ໌ສຳຮອງທຸກມື້</div><div class="row"><button id="backup">ດາວໂຫຼດໄຟລ໌ສຳຮອງ</button><label>ກູ້ຄືນຈາກໄຟລ໌ <input type="file" id="restore" accept=".json"></label><button id="dorestore" hidden>ຢືນຢັນ: ແທນທີ່ຂໍ້ມູນທັງໝົດ</button></div></div>
+ <div class="box"><h2>ສຳຮອງຂໍ້ມູນ</h2><div class="mute">ຄວນດາວໂຫຼດໄຟລ໌ສຳຮອງທຸກມື້</div><div class="row"><button id="backup">ດາວໂຫຼດໄຟລ໌ສຳຮອງ</button><label>ນຳເຂົ້າຈາກໄຟລ໌ສຳຮອງ <input type="file" id="restore" accept=".json"></label><button id="dorestore" hidden>ຢືນຢັນ: ນຳເຂົ້າ (ລວມກັບຂໍ້ມູນເດີມ)</button></div></div>
+ <div class="box"><h2>ບັນຊີ</h2><div id="acct" class="mute"></div><div class="row"><button id="importlocal" hidden>ນຳຂໍ້ມູນເກົ່າໃນເຄື່ອງນີ້ຂຶ້ນລະບົບ</button><button id="logout">ອອກຈາກລະບົບ</button></div></div>
  <div class="box"><div class="row"><label for="day">ວັນທີ</label><input type="date" id="day"><button id="csv">ດາວໂຫຼດ CSV</button></div>
   <div>ຍອດຂາຍ</div><div class="total" id="rtotal">0</div><div id="rsum" class="mute"></div></div>
  <div class="box scroll"><table><thead><tr><th>ເວລາ</th><th>ລາຍການ</th><th>ຊຳລະ</th><th class="r">ຍອດ</th></tr></thead><tbody id="slist"></tbody></table></div>
 </section>
+</div>
 </main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -103,8 +114,18 @@ const fmt=n=>Math.round(Number(n)||0).toLocaleString('en-US');
 const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let ready=false,busy=false,products=[],sales=[],cart=[],editing=null,unsubSales=null,lastBill='';
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
-const daysLeft=p=>p.expiry?Math.round((Date.parse(p.expiry)-Date.parse(today()))/864e5):null;
-const expired=p=>p.expiry&&daysLeft(p)<=0;
+/* stock is kept as lots: [{q: pieces, exp: 'YYYY-MM-DD' or ''}] */
+const dleft=x=>x?Math.round((Date.parse(x)-Date.parse(today()))/864e5):null;
+const lotExp=l=>!!l.exp&&dleft(l.exp)<=0;
+const lotsOf=p=>Array.isArray(p.lots)?p.lots:(p.stock>0?[{q:p.stock,exp:p.expiry||''}]:[]);
+const sellable=p=>lotsOf(p).reduce((a,l)=>a+(lotExp(l)?0:l.q),0);
+const hasExpired=p=>lotsOf(p).some(l=>l.q>0&&lotExp(l));
+const soonest=p=>lotsOf(p).filter(l=>l.q>0&&l.exp).map(l=>l.exp).sort()[0]||'';
+const byExp=(a,b)=>(a.exp||'9999').localeCompare(b.exp||'9999');
+const withLots=(p,lots)=>{lots=lots.filter(l=>l.q>0).sort(byExp);const o={...p,lots,stock:lots.reduce((a,l)=>a+l.q,0)};o.expiry=soonest(o);return o};
+const normProduct=p=>withLots(p,lotsOf(p).map(l=>({q:Number(l.q)||0,exp:l.exp||''})));
+const daysLeft=p=>dleft(soonest(p));
+const expired=p=>p.stock>0&&sellable(p)===0;   /* every lot is out of date */
 
 /* Scanner on a Lao keyboard layout sends Lao letters: recover digits from physical keys */
 function scannerFix(el){let buf='',n=0,start=0,last=0;
@@ -124,9 +145,9 @@ const pieces=(id,skip)=>cart.reduce((a,l)=>a+(l.id===id&&l!==skip?l.qty*l.size:0
 function lineFor(p,pack,qty){const size=pack?p.packSize:1;return{id:p.id,pack,size,qty,name:p.name+(pack?' (ສົ່ງ: ແພັກ x'+size+')':''),price:pack?p.packPrice:p.price,cost:p.cost*size}}
 function add(p,pack=false){
  if(busy)return;
- if(expired(p))return say('ຫ້າມຂາຍ: "'+p.name+'" ໝົດອາຍຸແລ້ວ ('+p.expiry+')',true);
+ if(sellable(p)<1&&hasExpired(p))return say('ຫ້າມຂາຍ: "'+p.name+'" ໝົດອາຍຸແລ້ວທັງໝົດ',true);
  const size=pack?p.packSize:1;
- if(pieces(p.id)+size>p.stock)return say('ສະຕັອກບໍ່ພໍ: "'+p.name+'" ເຫຼືອ '+p.stock+' ຫົວໜ່ວຍຍ່ອຍ',true);
+ if(pieces(p.id)+size>sellable(p))return say('ສະຕັອກບໍ່ພໍ: "'+p.name+'" ເຫຼືອທີ່ຂາຍໄດ້ '+sellable(p)+' ຫົວໜ່ວຍຍ່ອຍ'+(hasExpired(p)?' (ບໍ່ນັບລັອກທີ່ໝົດອາຍຸ)':''),true);
  const line=cart.find(l=>l.id===p.id&&l.pack===pack);
  line?line.qty++:cart.push(lineFor(p,pack,1));
  const d=daysLeft(p);say('ເພີ່ມແລ້ວ: '+p.name+(pack?' 1 ແພັກ':'')+(d!==null&&d<=90?' (ຈະໝົດອາຍຸໃນ '+d+' ມື້)':''));
@@ -135,7 +156,7 @@ function add(p,pack=false){
 function toggle(i){const l=cart[i],p=l&&products.find(x=>x.id===l.id);if(!p||!hasPack(p))return;
  const pack=!l.pack,size=pack?p.packSize:1;
  const other=cart.find(x=>x!==l&&x.id===l.id&&x.pack===pack),add1=l.qty;
- if(pieces(p.id,l)+add1*size>p.stock)return say('ສະຕັອກບໍ່ພໍສຳລັບ '+add1+(pack?' ແພັກ':' ຫົວໜ່ວຍ')+'. ຫຼຸດຈຳນວນກ່ອນ.',true);
+ if(pieces(p.id,l)+add1*size>sellable(p))return say('ສະຕັອກບໍ່ພໍສຳລັບ '+add1+(pack?' ແພັກ':' ຫົວໜ່ວຍ')+'. ຫຼຸດຈຳນວນກ່ອນ.',true);
  if(other){other.qty+=add1;cart.splice(i,1)}else cart[i]=lineFor(p,pack,add1);
  say('');drawCart()}
 const sum=()=>cart.reduce((a,l)=>a+l.price*l.qty,0);
@@ -147,7 +168,7 @@ function drawChange(){const cash=$('method').selectedIndex===0;$('cashbox').hidd
  const c=paidVal()-sum();$('change').textContent=$('paid').value?(c<0?'ຍັງຂາດ '+fmt(-c):fmt(c)):'0';
  $('pay').disabled=!ready||busy||!cart.length}
 $('cart').onchange=e=>{const l=cart[e.target.dataset.i];if(!l)return;const p=products.find(x=>x.id===l.id);
- let q=Math.max(1,Math.floor(Number(e.target.value)||1));if(p){const max=Math.floor((p.stock-pieces(l.id,l))/l.size);if(q>max){q=Math.max(1,max);say('ສະຕັອກເຫຼືອ '+p.stock+' ຫົວໜ່ວຍຍ່ອຍ',true)}}l.qty=q;drawCart()};
+ let q=Math.max(1,Math.floor(Number(e.target.value)||1));if(p){const max=Math.floor((sellable(p)-pieces(l.id,l))/l.size);if(q>max){q=Math.max(1,max);say('ເຫຼືອທີ່ຂາຍໄດ້ '+sellable(p)+' ຫົວໜ່ວຍຍ່ອຍ',true)}}l.qty=q;drawCart()};
 $('cart').onclick=e=>{if(e.target.dataset.sw!==undefined&&!busy)return toggle(Number(e.target.dataset.sw));const i=e.target.dataset.del;if(i!==undefined&&!busy){cart.splice(i,1);drawCart()}};
 $('gopay').onclick=()=>$('total').parentElement.scrollIntoView({block:'center'});
 $('paid').oninput=drawChange;$('method').onchange=drawChange;
@@ -166,7 +187,7 @@ function drawQuick(){const box=$('quick');box.textContent='';if($('scan').value.
   const n=cart.find(l=>l.id===p.id&&!l.pack)?.qty;
   const name=document.createElement('b');name.textContent=p.name;
   const info=document.createElement('span');info.textContent=fmt(p.price)+(n?' · ໃນບິນ '+n:'');
-  b.append(name,info);if(n)b.classList.add('in');b.disabled=p.stock<1;b.onclick=()=>{if(ready)add(p,false)};box.appendChild(b)})}
+  const t=document.createElement('div');t.className='t';t.append(name,info);b.append(t);if(imgOk(p.img)){const im=document.createElement('img');im.src=p.img;im.alt='';b.append(im)}if(n)b.classList.add('in');b.disabled=sellable(p)<1;b.onclick=()=>{if(ready)add(p,false)};box.appendChild(b)})}
 function search(v){const q=v.toLowerCase();return products.filter(p=>p.name.toLowerCase().includes(q))}
 $('scan').addEventListener('input',()=>{const v=$('scan').value.trim();$('matches').textContent='';if(v&&!/^\d{6,}$/.test(v))search(v).slice(0,8).forEach(p=>$('matches').appendChild(sellRow(p)));drawQuick()});
 function byCode(c){let p=products.find(x=>x.barcode===c);if(p)return{p,pack:false};p=products.find(x=>x.packBarcode===c&&hasPack(x));return p?{p,pack:true}:null}
@@ -178,28 +199,59 @@ $('scan').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)retur
  if(!hit.length){e.target.value='';drawQuick();return say('ບໍ່ພົບ "'+v+'". ໄປທີ່ໜ້າສິນຄ້າ ເພື່ອເພີ່ມກ່ອນ.',true)}
  say('ເລືອກ ຍ່ອຍ ຫຼື ສົ່ງ');hit.slice(0,8).forEach(p=>$('matches').appendChild(sellRow(p)));drawQuick()});
 
-/* storage: this device's localStorage */
-const KEY='pharmacy-pos-v1';
-function persist(p,q){localStorage.setItem(KEY,JSON.stringify({products:p,sales:q}))}
-async function putProduct(id,data){const next=products.filter(p=>p.id!==id).concat({id,...data});persist(next,sales);products=next;drawStock()}
-async function delProduct(id){const next=products.filter(p=>p.id!==id);persist(next,sales);products=next;drawStock()}
+/* storage: Firestore, shared by both phones; each phone keeps an offline copy */
+let db=null,auth=null,unsubP=null,unsubS=null,pendP=false,pendS=false;
+const stripId=o=>{const{id,...r}=o;return r};
+const clean=o=>JSON.parse(JSON.stringify(o));
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const queued=p=>Promise.race([p,new Promise(r=>setTimeout(()=>r('queued'),4000))]); /* offline writes only finish when the net returns */
+function syncNote(){const t=!navigator.onLine?'ອອບລາຍ: ຂໍ້ມູນຈະສົ່ງຂຶ້ນເມື່ອມີເນັດ':(pendP||pendS)?'ກຳລັງສົ່ງຂໍ້ມູນຂຶ້ນລະບົບ...':'';$('state').textContent=t;$('state').className=t?'warn':''}
+addEventListener('online',syncNote);addEventListener('offline',syncNote);
+async function putProduct(id,data){await queued(db.collection('products').doc(id).set(clean(stripId(data))))}
+async function delProduct(id){await queued(db.collection('products').doc(id).delete())}
+/* take n pieces from the lots that expire first; lots already out of date are never sold */
+function deduct(p,n){let need=n;const lots=lotsOf(p).map(x=>({...x})).sort(byExp);
+ for(const lot of lots){if(need<=0)break;if(lotExp(lot))continue;const t=Math.min(lot.q,need);lot.q-=t;need-=t}
+ if(need>0){const e=new Error(p.name||'');e.code='stock';throw e}
+ return withLots(p,lots)}
+async function commitSale(id,sale,used){
+ const pc=db.collection('products'),sref=db.collection('sales').doc(id),entries=Object.entries(used);
+ try{
+  await db.runTransaction(async tx=>{
+   const snaps=await Promise.all(entries.map(([uid])=>tx.get(pc.doc(uid))));
+   const out=snaps.map((sn,i)=>{if(!sn.exists){const e=new Error('?');e.code='stock';throw e}return[pc.doc(entries[i][0]),deduct(normProduct({id:sn.id,...sn.data()}),entries[i][1])]});
+   out.forEach(([ref,np])=>tx.set(ref,clean(stripId(np))));
+   tx.set(sref,clean(sale))});
+  return ''}
+ catch(e){
+  if(e.code==='stock')throw e;
+  const off=!navigator.onLine||e.code==='unavailable'||/offline/i.test(e.message||'');
+  if(!off)throw e;
+  const batch=db.batch();
+  for(const[uid,n] of entries){const p=products.find(x=>x.id===uid);if(!p)continue;batch.set(pc.doc(uid),clean(stripId(deduct(p,n))))}
+  batch.set(sref,clean(sale));batch.commit().catch(()=>{});
+  return 'queued'}}
+function subscribe(){unsubP?.();
+ unsubP=db.collection('products').onSnapshot(sn=>{products=sn.docs.map(d=>normProduct({id:d.id,...d.data()}));pendP=sn.metadata.hasPendingWrites;ready=true;syncNote();drawStock();drawCart()},e=>say('ໂຫຼດສິນຄ້າບໍ່ໄດ້: '+(e.code||''),true));
+ watchSales()}
+function watchSales(){unsubS?.();unsubS=null;if(!db)return drawReport();
+ unsubS=db.collection('sales').where('day','==',$('day').value).onSnapshot(sn=>{sales=sn.docs.map(d=>({id:d.id,...d.data()}));pendS=sn.metadata.hasPendingWrites;syncNote();drawReport()},e=>say('ໂຫຼດຍອດຂາຍບໍ່ໄດ້: '+(e.code||''),true))}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 $('pay').onclick=async()=>{
  if(busy||!cart.length)return;const total=sum(),cash=$('method').selectedIndex===0,paid=cash?paidVal():total;
  if(paid<total)return say('ເງິນທີ່ຮັບມາຍັງບໍ່ພໍ',true);
  for(const l of cart){const p=products.find(x=>x.id===l.id);
-  if(!p||p.stock<pieces(l.id)||expired(p)||(l.pack&&p.packSize!==l.size)||l.price!==(l.pack?p.packPrice:p.price))return say('ກວດ "'+l.name+'" ຄືນ: ສະຕັອກບໍ່ພໍ, ໝົດອາຍຸ, ລາຄາປ່ຽນ ຫຼື ຖືກລຶບ. ລຶບອອກຈາກບິນ ແລ້ວເພີ່ມໃໝ່.',true)}
+  if(!p||sellable(p)<pieces(l.id)||(l.pack&&p.packSize!==l.size)||l.price!==(l.pack?p.packPrice:p.price))return say('ກວດ "'+l.name+'" ຄືນ: ສະຕັອກບໍ່ພໍ, ໝົດອາຍຸ, ລາຄາປ່ຽນ ຫຼື ຖືກລຶບ. ລຶບອອກຈາກບິນ ແລ້ວເພີ່ມໃໝ່.',true)}
  busy=true;drawChange();const id=newId(),now=new Date();
  const sale={at:now.getTime(),day:today(now),method:$('method').value,total,paid,change:paid-total,items:cart.map(l=>({...l}))};
- try{const next=sales.concat({id,...sale});persist(products,next);sales=next}
- catch(e){busy=false;drawChange();return say('ບັນທຶກບໍ່ສຳເລັດ. ພື້ນທີ່ເຄື່ອງອາດເຕັມ.',true)}
- const failed=[];
  const used={};sale.items.forEach(l=>used[l.id]=(used[l.id]||0)+l.qty*l.size);
- for(const[uid,n] of Object.entries(used)){const l={id:uid,name:products.find(x=>x.id===uid)?.name};const p=products.find(x=>x.id===l.id);if(!p)continue;const{id:pid,...d}=p;
-  try{await putProduct(pid,{...d,stock:p.stock-n})}catch(e){failed.push(l.name)}}
+ let note='';
+ try{note=await commitSale(id,sale,used)}
+ catch(e){busy=false;drawChange();return say(e.code==='stock'?'ສະຕັອກບໍ່ພໍ ('+e.message+'). ອາດມີຄົນຂາຍໄປກ່ອນ. ລຶບອອກຈາກບິນ ແລ້ວເພີ່ມໃໝ່.':'ບັນທຶກບໍ່ສຳເລັດ. ກວດເນັດ ແລ້ວກົດອີກຄັ້ງ.',true)}
+ const failed=[];
  receipt(id,sale);cart=[];$('paid').value='';busy=false;drawCart();drawReport();
- failed.length?say('ບັນທຶກບິນແລ້ວ ແຕ່ຕັດສະຕັອກບໍ່ໄດ້: '+failed.join(', ')+'. ກະລຸນາແກ້ຈຳນວນເອງ.',true):say('ຂາຍສຳເລັດ. ເງິນທອນ '+fmt(sale.change)+' ກີບ');
+ failed.length?say('ບັນທຶກບິນແລ້ວ ແຕ່ຕັດສະຕັອກບໍ່ໄດ້: '+failed.join(', ')+'. ກະລຸນາແກ້ຈຳນວນເອງ.',true):say('ຂາຍສຳເລັດ. ເງິນທອນ '+fmt(sale.change)+' ກີບ'+(note?' (ບັນທຶກໃນເຄື່ອງແລ້ວ ຈະສົ່ງຂຶ້ນເມື່ອມີເນັດ)':''));
  };
 function receipt(id,s){
  const html=`<div style="text-align:center"><b>ຮ້ານຂາຍຢາ 1 ໝ້ວຍ ໄຊຍະເສນ</b><br>ໜ້າຫ້ອງການການເງິນ ເມືອງທ່າແຕງ ແຂວງເຊກອງ</div><div>ບິນ: ${esc(id)}<br>${esc(s.day)} ${new Date(s.at).toLocaleTimeString('en-GB')}</div><table style="width:100%">${s.items.map(l=>`<tr><td>${esc(l.name)}<br>${l.qty} x ${fmt(l.price)}</td><td style="text-align:right">${fmt(l.price*l.qty)}</td></tr>`).join('')}</table><div><b>ລວມ: ${fmt(s.total)} ກີບ</b><br>ຊຳລະ: ${esc(s.method)} ${fmt(s.paid)}<br>ເງິນທອນ: ${fmt(s.change)}</div><div style="text-align:center">ຂອບໃຈ</div>`;
@@ -209,32 +261,51 @@ function save(name,data){const a=document.createElement('a');a.href=URL.createOb
 $('savebill').onclick=()=>window.print();
 
 function drawStock(){const q=$('q').value.trim().toLowerCase(),f=$('filter').value;
- const list=products.filter(p=>(p.name.toLowerCase().includes(q)||p.barcode.includes(q)||(p.packBarcode||'').includes(q))&&(f!=='low'||p.stock<=p.low)&&(f!=='exp'||(p.expiry&&daysLeft(p)<=90))).sort((a,b)=>a.name.localeCompare(b.name));
- $('plist').innerHTML=list.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.barcode)}</td><td class="r">${fmt(p.price)}</td><td class="r ${p.stock<=p.low?'warn':''}">${fmt(p.stock)}${p.stock<=p.low?' ໃກ້ໝົດ':''}</td><td class="${expired(p)?'bad':p.expiry&&daysLeft(p)<=90?'warn':''}">${esc(p.expiry||'-')}${expired(p)?' ໝົດອາຍຸ':''}</td><td><button data-edit="${esc(p.id)}">ແກ້ໄຂ</button> <button data-rm="${esc(p.id)}">ລຶບ</button></td></tr>`).join('')||`<tr><td colspan="6" class="mute">${products.length?'ບໍ່ພົບລາຍການ':'ຍັງບໍ່ມີສິນຄ້າ. ເພີ່ມສິນຄ້າທຳອິດໃນຟອມຂ້າງເທິງ.'}</td></tr>`}
+ const list=products.filter(p=>(p.name.toLowerCase().includes(q)||p.barcode.includes(q)||(p.packBarcode||'').includes(q))&&(f!=='low'||p.stock<=p.low)&&(f!=='exp'||lotsOf(p).some(l=>l.q>0&&l.exp&&dleft(l.exp)<=90))).sort((a,b)=>a.name.localeCompare(b.name));
+ $('plist').innerHTML=list.map(p=>`<tr><td>${imgOk(p.img)?`<img src="${p.img}" alt="" style="width:32px;height:32px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px">`:''}${esc(p.name)}</td><td>${esc(p.barcode)}</td><td class="r">${fmt(p.price)}</td><td class="r ${p.stock<=p.low?'warn':''}">${fmt(p.stock)}${p.stock<=p.low?' ໃກ້ໝົດ':''}</td><td>${lotsOf(p).map(l=>`<div class="${lotExp(l)?'bad':l.exp&&dleft(l.exp)<=90?'warn':''}">${Number(l.q)} · ${esc(l.exp||'ບໍ່ມີວັນໝົດອາຍຸ')}${lotExp(l)?' ໝົດອາຍຸ':''}</div>`).join('')||'-'}</td><td><button data-edit="${esc(p.id)}">ແກ້ໄຂ</button> <button data-rm="${esc(p.id)}">ລຶບ</button></td></tr>`).join('')||`<tr><td colspan="6" class="mute">${products.length?'ບໍ່ພົບລາຍການ':'ຍັງບໍ່ມີສິນຄ້າ. ເພີ່ມສິນຄ້າທຳອິດໃນຟອມຂ້າງເທິງ.'}</td></tr>`}
 $('q').oninput=drawStock;$('filter').onchange=drawStock;
-const F=['barcode','name','cost','price','stock','low','expiry','packSize','packPrice','packBarcode'];
-function resetForm(){editing=null;$('pform').reset();$('ftitle').textContent='ເພີ່ມສິນຄ້າໃໝ່'}
+const F=['barcode','name','cost','price','low','packSize','packPrice','packBarcode'];
+let formLots=[{q:'',exp:''}],formImg='';
+const imgOk=s=>typeof s==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
+function drawImg(){const ok=imgOk(formImg),i=$('imgprev');i.hidden=!ok;if(ok)i.src=formImg;$('delimg').hidden=!ok}
+$('pickimg').onclick=()=>$('f-img').click();
+$('delimg').onclick=()=>{formImg='';drawImg()};
+/* shrink to a 128px square so it stays small enough to sync (about 5 KB) */
+$('f-img').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const bmp=await createImageBitmap(f),n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),m=Math.min(bmp.width,bmp.height);
+  x.fillStyle='#fff';x.fillRect(0,0,n,n);x.drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,n,n);formImg=c.toDataURL('image/jpeg',.72);drawImg()}
+ catch(err){say('ອ່ານຮູບບໍ່ໄດ້. ລອງຮູບອື່ນ.',true)}};
+function drawLots(){const box=$('lotsbox');box.textContent='';
+ formLots.forEach((l,i)=>{const r=document.createElement('div');r.className='row';
+  const q=document.createElement('input');q.type='number';q.min='0';q.step='1';q.inputMode='numeric';q.placeholder='ຈຳນວນ (ແຜງ/ຫົວໜ່ວຍ)';q.value=l.q;q.style.width='9em';q.setAttribute('aria-label','ຈຳນວນລັອດ');q.oninput=()=>l.q=q.value;
+  const d=document.createElement('input');d.type='date';d.value=l.exp;d.setAttribute('aria-label','ວັນໝົດອາຍຸລັອດ');d.oninput=()=>l.exp=d.value;
+  const x=document.createElement('button');x.type='button';x.textContent='ລຶບລັອດ';x.onclick=()=>{formLots.splice(i,1);if(!formLots.length)formLots=[{q:'',exp:''}];drawLots()};
+  r.append(q,d,x);box.appendChild(r)})}
+$('addlot').onclick=()=>{formLots.push({q:'',exp:''});drawLots()};
+function resetForm(){editing=null;$('pform').reset();formLots=[{q:'',exp:''}];drawLots();formImg='';drawImg();$('ftitle').textContent='ເພີ່ມສິນຄ້າໃໝ່'}
 $('freset').onclick=resetForm;
 $('f-barcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('f-name').focus()}});
 $('plist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
- closeIn();if(b.dataset.edit){const p=products.find(x=>x.id===b.dataset.edit);if(!p)return;editing=p.id;F.forEach(k=>$('f-'+k).value=p[k]??'');$('f-pin').checked=!!p.pin;$('ftitle').textContent='ແກ້ໄຂ: '+p.name;$('pform').scrollIntoView()}
+ closeIn();if(b.dataset.edit){const p=products.find(x=>x.id===b.dataset.edit);if(!p)return;editing=p.id;F.forEach(k=>$('f-'+k).value=p[k]??'');$('f-pin').checked=!!p.pin;formLots=lotsOf(p).map(l=>({q:l.q,exp:l.exp||''}));if(!formLots.length)formLots=[{q:'',exp:''}];drawLots();formImg=p.img||'';drawImg();$('ftitle').textContent='ແກ້ໄຂ: '+p.name;$('pform').scrollIntoView()}
  else{if(b.textContent!=='ຢືນຢັນລຶບ?'){b.textContent='ຢືນຢັນລຶບ?';return}try{await delProduct(b.dataset.rm);say('ລຶບແລ້ວ')}catch(err){say('ລຶບບໍ່ສຳເລັດ',true)}}};
 $('pform').onsubmit=async e=>{e.preventDefault();if(!ready)return say('ລໍຖ້າໂຫຼດຂໍ້ມູນກ່ອນ',true);
- const d={};F.forEach(k=>d[k]=['barcode','name','expiry','packBarcode'].includes(k)?$('f-'+k).value.trim():Number($('f-'+k).value));
- d.pin=$('f-pin').checked;
+ const d={};F.forEach(k=>d[k]=['barcode','name','packBarcode'].includes(k)?$('f-'+k).value.trim():Number($('f-'+k).value));
+ d.pin=$('f-pin').checked;d.img=imgOk(formImg)?formImg:'';
+ const bad=formLots.find(l=>l.q!==''&&(!Number.isInteger(Number(l.q))||Number(l.q)<0));if(bad)return say('ຈຳນວນລັອດຕ້ອງເປັນເລກເຕັມ 0 ຂຶ້ນໄປ',true);
+ const merged={};formLots.filter(l=>l.q!==''&&Number(l.q)>0).forEach(l=>merged[l.exp]=(merged[l.exp]||0)+Number(l.q));
+ const lots=Object.entries(merged).map(([exp,q])=>({q,exp}));
  if(!d.name)return say('ໃສ່ຊື່ສິນຄ້າ',true);
  if(d.packSize||d.packPrice||d.packBarcode){if(!Number.isInteger(d.packSize)||d.packSize<2||!(d.packPrice>0))return say('ຂາຍສົ່ງ: ໃສ່ຈຳນວນໃນແພັກ (2 ຂຶ້ນໄປ) ແລະ ລາຄາສົ່ງ',true)}
  if(d.packBarcode===d.barcode)d.packBarcode=''; /* same code: switch in cart */
  const codes=[d.barcode,d.packBarcode].filter(Boolean);
  const dup=products.find(p=>p.id!==editing&&[p.barcode,p.packBarcode].some(c=>c&&codes.includes(c)));if(dup)return say('ບາໂຄດນີ້ມີແລ້ວ: '+dup.name+'. ກົດ "ແກ້ໄຂ" ໃນລາຍການ.',true);
- $('save').disabled=true;try{await putProduct(editing||newId(),d);say('ບັນທຶກແລ້ວ: '+d.name);resetForm();$('f-barcode').focus()}catch(err){say('ບັນທຶກບໍ່ສຳເລັດ. ພື້ນທີ່ເຄື່ອງອາດເຕັມ.',true)}$('save').disabled=false};
+ $('save').disabled=true;try{await putProduct(editing||newId(),withLots(d,lots));say('ບັນທຶກແລ້ວ: '+d.name);resetForm();$('f-barcode').focus()}catch(err){say('ບັນທຶກບໍ່ສຳເລັດ. ພື້ນທີ່ເຄື່ອງອາດເຕັມ.',true)}$('save').disabled=false};
 
 const daySales=()=>sales.filter(s=>s.day===$('day').value).sort((a,b)=>b.at-a.at);
 function drawReport(){const l=daySales(),tot=l.reduce((a,s)=>a+s.total,0),cost=l.reduce((a,s)=>a+s.items.reduce((x,i)=>x+i.cost*i.qty,0),0),cash=l.filter(s=>s.method==='ເງິນສົດ').reduce((a,s)=>a+s.total,0);
  $('rtotal').textContent=fmt(tot)+' ກີບ';const whole=l.reduce((a,s)=>a+s.items.reduce((x,i)=>x+(i.pack?i.price*i.qty:0),0),0);
  $('rsum').textContent=`ຂາຍຍ່ອຍ ${fmt(tot-whole)} · ຂາຍສົ່ງ ${fmt(whole)} · ${l.length} ບິນ · ເງິນສົດ ${fmt(cash)} · ເງິນໂອນ ${fmt(tot-cash)} · ກຳໄລຂັ້ນຕົ້ນ ${fmt(tot-cost)}`;
  $('slist').innerHTML=l.map(s=>`<tr><td>${new Date(s.at).toLocaleTimeString('en-GB')}</td><td style="white-space:normal">${s.items.map(i=>esc(i.name)+' x'+Number(i.qty)).join(', ')}</td><td>${esc(s.method)}</td><td class="r">${fmt(s.total)}</td></tr>`).join('')||'<tr><td colspan="4" class="mute">ບໍ່ມີການຂາຍໃນວັນນີ້</td></tr>'}
-function watchSales(){drawReport()}
 $('day').onchange=watchSales;
 $('csv').onclick=()=>{const cell=v=>{let s=String(v);if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
  const rows=[['ວັນທີ','ເວລາ','ບິນ','ສິນຄ້າ','ຈຳນວນ','ລາຄາ','ລວມ','ຊຳລະ']];daySales().forEach(s=>s.items.forEach(i=>rows.push([s.day,new Date(s.at).toLocaleTimeString('en-GB'),s.id,i.name,i.qty,i.price,i.price*i.qty,s.method])));
@@ -262,32 +333,55 @@ $('cam-sell').onclick=()=>startCam(code=>{const f=byCode(code);f?add(f.p,f.pack)
 let inId=null,inBusy=false;
 function closeIn(){inId=null;$('inbox').hidden=true;$('in-qty').value='';$('in-expiry').value=''}
 function stockIn(code){stopCam();closeIn();resetForm();const f=byCode(code),p=f?.p||products.find(x=>x.packBarcode===code);
- if(p){inId=p.id;$('in-unit').innerHTML='<option value="1">ຫົວໜ່ວຍຍ່ອຍ</option>'+(hasPack(p)?`<option value="${Number(p.packSize)}">ແພັກ (x${Number(p.packSize)})</option>`:'');if(f?.pack)$('in-unit').selectedIndex=1;$('inname').textContent=p.name+' (ເຫຼືອ '+p.stock+(p.expiry?', ໝົດອາຍຸ '+p.expiry:'')+')';$('inbox').hidden=false;say('ພົບສິນຄ້າ. ໃສ່ຈຳນວນທີ່ຮັບເຂົ້າ.');$('inbox').scrollIntoView({block:'center'});$('in-qty').focus()}
+ if(p){inId=p.id;$('in-unit').innerHTML='<option value="1">ຫົວໜ່ວຍຍ່ອຍ</option>'+(hasPack(p)?`<option value="${Number(p.packSize)}">ແພັກ (x${Number(p.packSize)})</option>`:'');if(f?.pack)$('in-unit').selectedIndex=1;$('inname').textContent=p.name+' (ເຫຼືອ '+p.stock+(lotsOf(p).length?': '+lotsOf(p).map(l=>l.q+' ໝົດ '+(l.exp||'-')).join(', '):'')+')';$('inbox').hidden=false;say('ພົບສິນຄ້າ. ໃສ່ຈຳນວນທີ່ຮັບເຂົ້າ.');$('inbox').scrollIntoView({block:'center'});$('in-qty').focus()}
  else{$('f-barcode').value=code;say('ສິນຄ້າໃໝ່: '+code+'. ໃສ່ລາຍລະອຽດ ແລ້ວບັນທຶກ.');$('pform').scrollIntoView();$('f-name').focus()}}
 $('cam-form').onclick=()=>{closeIn();say('');startCam(stockIn)};
 $('in-cancel').onclick=()=>{closeIn();say('')};
 $('in-save').onclick=async()=>{const p=products.find(x=>x.id===inId),count=Number($('in-qty').value),n=count*Number($('in-unit').value),ex=$('in-expiry').value;
  if(!p||inBusy)return;if(!Number.isInteger(count)||count<1)return say('ໃສ່ຈຳນວນເປັນເລກ 1 ຂຶ້ນໄປ',true);
  if(ex&&ex<=today())return say('ລັອດນີ້ໝົດອາຍຸແລ້ວ ຫ້າມຮັບເຂົ້າ',true);
- if(p.stock>0&&expired(p))return say('ສະຕັອກເກົ່າໝົດອາຍຸແລ້ວ. ເກັບອອກ ແລະ ກົດ "ແກ້ໄຂ" ໃຫ້ຈຳນວນເປັນ 0 ກ່ອນ.',true);
- /* one expiry per product: keep the earliest while old stock remains */
- const expiry=p.stock>0?([p.expiry,ex].filter(Boolean).sort()[0]||''):ex;
+ const lots=lotsOf(p).map(x=>({...x}));const same=lots.find(x=>x.exp===(ex||''));same?same.q+=n:lots.push({q:n,exp:ex||''});
  inBusy=true;const{id,...d}=p;
- try{await putProduct(id,{...d,stock:p.stock+n,expiry});closeIn();drawCart();say('ເພີ່ມແລ້ວ: '+p.name+' +'+n+' (ລວມ '+(p.stock+n)+')')}catch(e){say('ບັນທຶກບໍ່ສຳເລັດ',true)}
+ try{await putProduct(id,withLots(d,lots));closeIn();drawCart();say('ເພີ່ມແລ້ວ: '+p.name+' +'+n+' (ລວມ '+(p.stock+n)+')')}catch(e){say('ບັນທຶກບໍ່ສຳເລັດ',true)}
  inBusy=false};
 $('camstop').onclick=stopCam;
 $('cam-pack').onclick=()=>startCam(code=>{$('f-packBarcode').value=code;say('ບາໂຄດແພັກ: '+code);stopCam()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam()});
 
-/* backup */
-$('backup').onclick=()=>save('pos-backup-'+today()+'.json',JSON.stringify({products,sales}));
+/* backup / import */
+$('backup').onclick=async()=>{try{const[a,b]=await Promise.all([db.collection('products').get(),db.collection('sales').get()]);save('pos-backup-'+today()+'.json',JSON.stringify({products:a.docs.map(d=>({id:d.id,...d.data()})),sales:b.docs.map(d=>({id:d.id,...d.data()}))}))}catch(e){say('ສຳຮອງບໍ່ໄດ້. ກວດເນັດ.',true)}};
+async function importData(d){
+ const ops=[];d.products.forEach(p=>{if(p&&p.id)ops.push([db.collection('products').doc(String(p.id)),clean(stripId(normProduct(p)))])});
+ d.sales.forEach(x=>{if(x&&x.id)ops.push([db.collection('sales').doc(String(x.id)),clean(stripId(x))])});
+ for(let i=0;i<ops.length;i+=400){const b=db.batch();ops.slice(i,i+400).forEach(([r,v])=>b.set(r,v));const r=await queued(b.commit());say('ນຳເຂົ້າ '+Math.min(i+400,ops.length)+' / '+ops.length+(r==='queued'?' (ຈະສົ່ງຂຶ້ນເມື່ອມີເນັດ)':''))}
+ return ops.length}
 let pending=null;
 $('restore').onchange=async e=>{pending=null;$('dorestore').hidden=true;try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.products)||!Array.isArray(d.sales))throw 0;pending=d;$('dorestore').hidden=false}catch(x){say('ໄຟລ໌ສຳຮອງບໍ່ຖືກຕ້ອງ',true)}};
-$('dorestore').onclick=()=>{try{persist(pending.products,pending.sales);location.reload()}catch(x){say('ກູ້ຄືນບໍ່ສຳເລັດ',true)}};
+$('dorestore').onclick=async()=>{if(!pending)return;try{const n=await importData(pending);$('dorestore').hidden=true;pending=null;say('ນຳເຂົ້າແລ້ວ '+n+' ລາຍການ')}catch(x){say('ນຳເຂົ້າບໍ່ສຳເລັດ',true)}};
+function localData(){try{const d=JSON.parse(lsGet('pharmacy-pos-v1')||'null');return d&&Array.isArray(d.products)&&Array.isArray(d.sales)&&(d.products.length||d.sales.length)?d:null}catch(e){return null}}
+$('importlocal').onclick=async()=>{const b=$('importlocal'),d=localData();if(!d)return;
+ if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='ຢືນຢັນ: ນຳຂຶ້ນ (ທັບສິນຄ້າທີ່ມີ ID ດຽວກັນ)';return}
+ try{const n=await importData(d);try{localStorage.setItem('pos-imported','1')}catch(e){}b.hidden=true;say('ນຳຂຶ້ນລະບົບແລ້ວ '+n+' ລາຍການ. ຂໍ້ມູນເກົ່າໃນເຄື່ອງຍັງຢູ່.')}catch(e){say('ນຳເຂົ້າບໍ່ສຳເລັດ',true)}};
 
-try{const d=JSON.parse(localStorage.getItem(KEY)||'{"products":[],"sales":[]}');products=d.products;sales=d.sales;ready=true;$('state').textContent=''}
-catch(e){$('state').textContent='ອ່ານຂໍ້ມູນໃນເຄື່ອງບໍ່ໄດ້. ຢ່າໃຊ້ໂໝດສ່ວນຕົວ (private).'}
+/* sign-in and first start */
+const fail=t=>{$('state').textContent=t;$('state').className='bad'};
+function parseCfg(t){const o={};for(const m of t.matchAll(/(\w+)\s*:\s*["']([^"']*)["']/g))o[m[1]]=m[2];return o.apiKey&&o.projectId?o:null}
+function getCfg(){if(window.FIREBASE_CONFIG)return window.FIREBASE_CONFIG;try{return JSON.parse(lsGet('fb-config')||'null')}catch(e){return null}}
+function show(w){$('setup').hidden=w!=='setup';$('login').hidden=w!=='login';$('app').hidden=w!=='app'}
+$('cfgsave').onclick=()=>{const c=parseCfg($('cfg').value);if(!c)return fail('ຂໍ້ຄວາມບໍ່ຖືກຕ້ອງ. ຕ້ອງມີ apiKey ແລະ projectId');try{localStorage.setItem('fb-config',JSON.stringify(c))}catch(e){}location.reload()};
+$('l-go').onclick=async()=>{$('lmsg').textContent='';try{await auth.signInWithEmailAndPassword($('l-email').value.trim(),$('l-pass').value)}catch(e){$('lmsg').textContent=e.code==='auth/network-request-failed'?'ເນັດບໍ່ຕິດ ລອງໃໝ່':'ອີເມວ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກ'}};
+$('l-pass').addEventListener('keydown',e=>{if(e.key==='Enter')$('l-go').click()});
+$('logout').onclick=()=>auth&&auth.signOut();
+function boot(){
+ $('state').textContent='';show('none');
+ if(!window.firebase)return fail('ໂຫຼດ Firebase ບໍ່ໄດ້. ເປີດເນັດ ແລ້ວເປີດແອັບໃໝ່.');
+ const cfg=getCfg();if(!cfg)return show('setup');
+ try{firebase.initializeApp(cfg);db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});auth=firebase.auth()}catch(e){show('setup');return fail('ຕັ້ງຄ່າບໍ່ຖືກ: '+e.message)}
+ show('login');
+ auth.onAuthStateChanged(u=>{
+  if(u){$('acct').textContent=u.email||'';show('app');subscribe();const l=localData();$('importlocal').hidden=!l||!!lsGet('pos-imported')}
+  else{unsubP&&unsubP();unsubS&&unsubS();products=[];sales=[];ready=false;show('login')}})}
 navigator.storage?.persist?.();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-drawStock();drawCart();drawReport();
+drawLots();drawStock();drawCart();drawReport();boot();
 </script>
