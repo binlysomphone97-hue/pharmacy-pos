@@ -76,6 +76,9 @@ th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);white-spac
    <label>ວັນໝົດອາຍຸຂອງລັອດໃໝ່<input id="in-expiry" type="date"></label>
    <label>ຕົ້ນທຶນຕໍ່ຫົວໜ່ວຍທີ່ຮັບເຂົ້າ (ກີບ)<input id="in-cost" type="number" min="0" inputmode="numeric"></label></div><div class="mute" id="in-total"></div>
    <div class="row"><button type="button" class="p" id="in-save">ເພີ່ມເຂົ້າສະຕັອກ</button><button type="button" id="in-cancel">ຍົກເລີກ</button></div></div></div>
+<div class="box"><h2>ຈັດການໝວດໝູ່</h2>
+  <div class="row"><input id="cm-name" placeholder="ຊື່ໝວດໃໝ່ ເຊັ່ນ ຢາແກ້ປວດ" maxlength="40" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="p" id="cm-add">ເພີ່ມໝວດ</button></div>
+  <div id="cm-list"></div></div>
  <form class="box" id="pform"><h2 id="ftitle">ເພີ່ມສິນຄ້າໃໝ່</h2><div class="form">
   <label>ບາໂຄດຍ່ອຍ (ຖ້າແຜງບໍ່ມີ ໃຫ້ປະຫວ່າງ)<input id="f-barcode" autocomplete="off"></label>
   <label>ຊື່ສິນຄ້າ<input id="f-name" required></label>
@@ -125,8 +128,9 @@ const fmt=n=>Math.round(Number(n)||0).toLocaleString('en-US');
 const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let ready=false,busy=false,products=[],sales=[],buys=[],cart=[],editing=null,unsubSales=null,lastBill='';
 const DEF_CATS=['ຢາ','ອາຫານເສີມ / ວິຕາມິນ','ເຄື່ອງດື່ມ','ອື່ນໆ'],catOf=p=>String(p.cat||'').trim()||'ຢາ';
-const catSort=(a,b)=>{const i=DEF_CATS.indexOf(a),j=DEF_CATS.indexOf(b);return i>=0&&j>=0?i-j:i>=0?-1:j>=0?1:a.localeCompare(b)};
-const usedCats=()=>[...new Set(products.map(catOf))].sort(catSort);   /* categories come from the products themselves, so they sync with them */
+let catList=DEF_CATS.slice(),cmEdit='',unsubC=null;    /* catList is saved in meta/cats so it syncs between phones */
+const allCats=()=>{const used=[...new Set(products.map(catOf))],base=[...new Set(catList)];return[...base,...used.filter(c=>!base.includes(c)).sort((a,b)=>a.localeCompare(b))]};
+const usedCats=()=>{const u=new Set(products.map(catOf));return allCats().filter(c=>u.has(c))};
 let qcat='';
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
 /* stock is kept as lots: [{q: pieces, exp: 'YYYY-MM-DD' or ''}] */
@@ -263,7 +267,8 @@ async function voidSale(id){
    tx.set(pc.doc(u),clean(stripId(withLots(p,lots))))});
   tx.update(sref,{void:true,voidAt:Date.now()});
   return {r:'ok',skipped,day:s.day}})}
-function subscribe(){unsubP?.();
+function subscribe(){unsubP?.();unsubC?.();
+ unsubC=db.collection('meta').doc('cats').onSnapshot(sn=>{const d=sn.exists?sn.data():null;catList=d&&Array.isArray(d.list)&&d.list.length?d.list:DEF_CATS.slice();catKey='';drawStock();drawQuick()},()=>{});
  unsubP=db.collection('products').onSnapshot(sn=>{products=sn.docs.map(d=>normProduct({id:d.id,...d.data()}));pendP=sn.metadata.hasPendingWrites;ready=true;syncNote();drawStock();drawCart()},e=>say('ໂຫຼດສິນຄ້າບໍ່ໄດ້: '+(e.code||''),true));
  watchSales()}
 function watchSales(){unsubS?.();unsubS=null;unsubB?.();unsubB=null;if(!db)return drawReport();
@@ -293,17 +298,41 @@ function receipt(id,s){
 function save(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('savebill').onclick=()=>window.print();
 
-function drawStock(){fillCats();const q=$('q').value.trim().toLowerCase(),f=$('filter').value,cf=$('catfilter').value;
+function drawStock(){fillCats();if(!cmEdit)drawCatMgr();const q=$('q').value.trim().toLowerCase(),f=$('filter').value,cf=$('catfilter').value;
  const list=products.filter(p=>(!cf||catOf(p)===cf)&&(p.name.toLowerCase().includes(q)||p.barcode.includes(q)||(p.packBarcode||'').includes(q))&&(f!=='low'||p.stock<=p.low)&&(f!=='exp'||lotsOf(p).some(l=>l.q>0&&l.exp&&dleft(l.exp)<=90))).sort((a,b)=>a.name.localeCompare(b.name));
  $('plist').innerHTML=list.map(p=>`<tr><td>${imgOk(p.img)?`<img src="${p.img}" alt="" style="width:32px;height:32px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px">`:''}${esc(p.name)}<div class="mute">${esc(catOf(p))}</div></td><td>${esc(p.barcode)}</td><td class="r">${fmt(p.price)}</td><td class="r ${p.stock<=p.low?'warn':''}">${fmt(p.stock)}${p.stock<=p.low?' ໃກ້ໝົດ':''}</td><td>${lotsOf(p).map(l=>`<div class="${lotExp(l)?'bad':l.exp&&dleft(l.exp)<=90?'warn':''}">${Number(l.q)} · ${esc(l.exp||'ບໍ່ມີວັນໝົດອາຍຸ')}${lotExp(l)?' ໝົດອາຍຸ':''}</div>`).join('')||'-'}</td><td><button data-edit="${esc(p.id)}">ແກ້ໄຂ</button> <button data-rm="${esc(p.id)}">ລຶບ</button></td></tr>`).join('')||`<tr><td colspan="6" class="mute">${products.length?'ບໍ່ພົບລາຍການ':'ຍັງບໍ່ມີສິນຄ້າ. ເພີ່ມສິນຄ້າທຳອິດໃນຟອມຂ້າງເທິງ.'}</td></tr>`}
 let catKey='';
-function fillCats(){const used=usedCats(),form=[...new Set([...DEF_CATS,...used])].sort(catSort),key=form.join('|')+'#'+used.join('|');if(key===catKey)return;catKey=key;
+function fillCats(){const used=usedCats(),form=allCats(),key=form.join('|')+'#'+used.join('|');if(key===catKey)return;catKey=key;
  const fv=$('f-cat').value,cv=$('catfilter').value;
  $('f-cat').innerHTML=form.map(c=>`<option>${esc(c)}</option>`).join('')+'<option value="__new">➕ ເພີ່ມໝວດໃໝ່...</option>';
  $('catfilter').innerHTML='<option value="">ທຸກໝວດ</option>'+used.map(c=>`<option>${esc(c)}</option>`).join('');
  if(fv&&[...$('f-cat').options].some(o=>o.value===fv))$('f-cat').value=fv;
  if(cv&&used.includes(cv))$('catfilter').value=cv}
 $('f-cat').onchange=()=>{const n=$('f-cat').value==='__new';$('newcatbox').hidden=!n;if(n)$('f-newcat').focus()};
+const cleanCat=v=>String(v||'').trim().replace(/\s+/g,' ').slice(0,40);
+const hasCat=n=>allCats().some(c=>c.toLowerCase()===n.toLowerCase());
+async function saveCatList(list){catList=list;catKey='';await queued(db.collection('meta').doc('cats').set({list}))}
+function drawCatMgr(){const cnt={};products.forEach(p=>{const c=catOf(p);cnt[c]=(cnt[c]||0)+1});
+ $('cm-list').innerHTML=allCats().map(c=>cmEdit===c
+  ?`<div class="row"><input data-cmin="${esc(c)}" value="${esc(c)}" maxlength="40" style="flex:1;min-width:0"><button type="button" class="p" data-cmsave="${esc(c)}">ບັນທຶກ</button><button type="button" data-cmcancel="1">ຍົກເລີກ</button></div>`
+  :`<div class="row" style="justify-content:space-between"><span>${esc(c)} <span class="mute">(${cnt[c]||0} ສິນຄ້າ)</span></span><span><button type="button" data-cmren="${esc(c)}">ປ່ຽນຊື່</button> <button type="button" data-cmdel="${esc(c)}">ລຶບ</button></span></div>`).join('')}
+$('cm-add').onclick=async()=>{if(!ready)return say('ລໍຖ້າໂຫຼດຂໍ້ມູນກ່ອນ',true);const n=cleanCat($('cm-name').value);
+ if(!n)return say('ພິມຊື່ໝວດກ່ອນ',true);if(hasCat(n))return say('ມີໝວດນີ້ແລ້ວ',true);
+ try{await saveCatList([...allCats(),n]);$('cm-name').value='';say('ເພີ່ມໝວດແລ້ວ: '+n);drawCatMgr()}catch(e){say('ບັນທຶກໝວດບໍ່ສຳເລັດ: '+(e.code||''),true)}};
+$('cm-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cm-add').click()}});
+$('cm-list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.cmren!==undefined){cmEdit=b.dataset.cmren;drawCatMgr();return}
+ if(b.dataset.cmcancel){cmEdit='';drawCatMgr();return}
+ if(b.dataset.cmdel!==undefined){const c=b.dataset.cmdel;
+  if(products.some(p=>catOf(p)===c))return say('ລຶບບໍ່ໄດ້: ຍັງມີສິນຄ້າໃນໝວດ "'+c+'". ຍ້າຍສິນຄ້າໄປໝວດອື່ນກ່ອນ.',true);
+  if(b.textContent!=='ຢືນຢັນລຶບ?'){b.textContent='ຢືນຢັນລຶບ?';setTimeout(()=>{if(b.isConnected)b.textContent='ລຶບ'},4000);return}
+  try{await saveCatList(allCats().filter(x=>x!==c));say('ລຶບໝວດແລ້ວ');drawCatMgr()}catch(err){say('ລຶບບໍ່ສຳເລັດ',true)}return}
+ if(b.dataset.cmsave!==undefined){const old=b.dataset.cmsave,inp=$('cm-list').querySelector('[data-cmin]'),n=cleanCat(inp.value);
+  if(!n)return say('ພິມຊື່ໝວດ',true);if(n===old){cmEdit='';drawCatMgr();return}
+  if(hasCat(n))return say('ມີໝວດຊື່ນີ້ແລ້ວ',true);
+  try{const ids=products.filter(p=>catOf(p)===old).map(p=>p.id),list=allCats().map(x=>x===old?n:x);
+   for(let i=0;i<ids.length;i+=400){const bt=db.batch();ids.slice(i,i+400).forEach(id=>bt.update(db.collection('products').doc(id),{cat:n}));await queued(bt.commit())}
+   await saveCatList(list);cmEdit='';say('ປ່ຽນຊື່ໝວດແລ້ວ ('+ids.length+' ສິນຄ້າ)');drawCatMgr()}catch(err){say('ປ່ຽນຊື່ບໍ່ສຳເລັດ: '+(err.code||''),true)}}};
 $('q').oninput=drawStock;$('filter').onchange=drawStock;$('catfilter').onchange=drawStock;
 const F=['barcode','name','cost','price','low','packSize','packPrice','packBarcode'];
 let formLots=[{q:'',exp:''}],formImg='';
@@ -452,11 +481,12 @@ $('cam-pack').onclick=()=>startCam(code=>{$('f-packBarcode').value=code;say('ບ
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam()});
 
 /* backup / import */
-$('backup').onclick=async()=>{try{const[a,b,c]=await Promise.all([db.collection('products').get(),db.collection('sales').get(),db.collection('purchases').get()]);save('pos-backup-'+today()+'.json',JSON.stringify({products:a.docs.map(d=>({id:d.id,...d.data()})),sales:b.docs.map(d=>({id:d.id,...d.data()})),purchases:c.docs.map(d=>({id:d.id,...d.data()}))}))}catch(e){say('ສຳຮອງບໍ່ໄດ້. ກວດເນັດ.',true)}};
+$('backup').onclick=async()=>{try{const[a,b,c]=await Promise.all([db.collection('products').get(),db.collection('sales').get(),db.collection('purchases').get()]);save('pos-backup-'+today()+'.json',JSON.stringify({cats:catList,products:a.docs.map(d=>({id:d.id,...d.data()})),sales:b.docs.map(d=>({id:d.id,...d.data()})),purchases:c.docs.map(d=>({id:d.id,...d.data()}))}))}catch(e){say('ສຳຮອງບໍ່ໄດ້. ກວດເນັດ.',true)}};
 async function importData(d){
  const ops=[];d.products.forEach(p=>{if(p&&p.id)ops.push([db.collection('products').doc(String(p.id)),clean(stripId(normProduct(p)))])});
  d.sales.forEach(x=>{if(x&&x.id)ops.push([db.collection('sales').doc(String(x.id)),clean(stripId(x))])});
  (d.purchases||[]).forEach(x=>{if(x&&x.id)ops.push([db.collection('purchases').doc(String(x.id)),clean(stripId(x))])});
+ if(Array.isArray(d.cats)&&d.cats.length)ops.push([db.collection('meta').doc('cats'),{list:d.cats.map(String)}]);
  for(let i=0;i<ops.length;i+=400){const b=db.batch();ops.slice(i,i+400).forEach(([r,v])=>b.set(r,v));const r=await queued(b.commit());say('ນຳເຂົ້າ '+Math.min(i+400,ops.length)+' / '+ops.length+(r==='queued'?' (ຈະສົ່ງຂຶ້ນເມື່ອມີເນັດ)':''))}
  return ops.length}
 let pending=null;
@@ -484,7 +514,7 @@ function boot(){
  show('login');
  auth.onAuthStateChanged(u=>{
   if(u){$('acct').textContent=u.email||'';show('app');subscribe();const l=localData();$('importlocal').hidden=!l||!!lsGet('pos-imported')}
-  else{unsubP&&unsubP();unsubS&&unsubS();unsubB&&unsubB();products=[];sales=[];buys=[];ready=false;show('login')}})}
+  else{unsubP&&unsubP();unsubS&&unsubS();unsubB&&unsubB();unsubC&&unsubC();products=[];sales=[];buys=[];ready=false;show('login')}})}
 navigator.storage?.persist?.();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 drawLots();drawStock();drawCart();drawReport();boot();
