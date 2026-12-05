@@ -1,4 +1,4 @@
-const V='pos-v16',FB='https://www.gstatic.com/firebasejs/10.12.2/',
+const V='pos-v17',FB='https://www.gstatic.com/firebasejs/10.12.2/',
 CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','firebase-config.js'],
 EXT=['https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js',FB+'firebase-app-compat.js',FB+'firebase-auth-compat.js',FB+'firebase-firestore-compat.js'];
 /* GitHub Pages lets the browser reuse a file for 10 minutes. Always ask the server whether the file changed ('reload' / 'no-cache'), otherwise a new version can stay hidden behind the old one. */

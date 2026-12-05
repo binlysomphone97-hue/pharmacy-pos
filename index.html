@@ -77,9 +77,10 @@ th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);white-spac
    <label>ວັນໝົດອາຍຸຂອງລັອດໃໝ່<input id="in-expiry" type="date"></label>
    <label>ຕົ້ນທຶນຕໍ່ຫົວໜ່ວຍທີ່ຮັບເຂົ້າ (ກີບ)<input id="in-cost" type="number" min="0" inputmode="numeric"></label></div><div class="mute" id="in-total"></div>
    <div class="row"><button type="button" class="p" id="in-save">ເພີ່ມເຂົ້າສະຕັອກ</button><button type="button" id="in-cancel">ຍົກເລີກ</button></div></div></div>
-<div class="box"><h2>ຈັດການໝວດໝູ່</h2>
+<div class="box"><h2 style="margin:0"><button type="button" id="cm-toggle" aria-expanded="false" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left"><span>ຈັດການໝວດໝູ່</span><span id="cm-arrow" style="font-size:20px">▸</span></button></h2>
+ <div id="cm-body" hidden style="margin-top:10px">
   <div class="row"><input id="cm-name" placeholder="ຊື່ໝວດໃໝ່ ເຊັ່ນ ຢາແກ້ປວດ" maxlength="40" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="p" id="cm-add">ເພີ່ມໝວດ</button></div>
-  <div id="cm-list"></div></div>
+  <div id="cm-list"></div></div></div>
  <form class="box" id="pform"><h2 id="ftitle">ເພີ່ມສິນຄ້າໃໝ່</h2><div class="form">
   <label>ບາໂຄດຍ່ອຍ (ຖ້າແຜງບໍ່ມີ ໃຫ້ປະຫວ່າງ)<input id="f-barcode" autocomplete="off"></label>
   <label>ຊື່ສິນຄ້າ<input id="f-name" required></label>
@@ -117,7 +118,7 @@ th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);white-spac
 </section>
 </div>
 </main>
-<div id="ver" style="text-align:center;font-size:11px;color:#888;padding:10px 0 24px">ລຸ້ນ 16</div>
+<div id="ver" style="text-align:center;font-size:11px;color:#888;padding:10px 0 24px">ລຸ້ນ 17</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -314,6 +315,9 @@ $('f-cat').onchange=()=>{const n=$('f-cat').value==='__new';$('newcatbox').hidde
 const cleanCat=v=>String(v||'').trim().replace(/\s+/g,' ').slice(0,40);
 const hasCat=n=>allCats().some(c=>c.toLowerCase()===n.toLowerCase());
 async function saveCatList(list){catList=list;catKey='';await queued(db.collection('meta').doc('cats').set({list}))}
+function setCm(open){$('cm-body').hidden=!open;$('cm-arrow').textContent=open?'▾':'▸';$('cm-toggle').setAttribute('aria-expanded',open);try{localStorage.setItem('cm-open',open?'1':'0')}catch(e){}}
+$('cm-toggle').onclick=()=>setCm($('cm-body').hidden);
+setCm(lsGet('cm-open')==='1');
 function drawCatMgr(){const cnt={};products.forEach(p=>{const c=catOf(p);cnt[c]=(cnt[c]||0)+1});
  $('cm-list').innerHTML=allCats().map(c=>cmEdit===c
   ?`<div class="row"><input data-cmin="${esc(c)}" value="${esc(c)}" maxlength="40" style="flex:1;min-width:0"><button type="button" class="p" data-cmsave="${esc(c)}">ບັນທຶກ</button><button type="button" data-cmcancel="1">ຍົກເລີກ</button></div>`
