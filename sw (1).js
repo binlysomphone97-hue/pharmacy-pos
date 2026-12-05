@@ -1,4 +1,4 @@
-const V='pos-v8',FB='https://www.gstatic.com/firebasejs/10.12.2/',
+const V='pos-v9',FB='https://www.gstatic.com/firebasejs/10.12.2/',
 CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','firebase-config.js'],
 EXT=['https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js',FB+'firebase-app-compat.js',FB+'firebase-auth-compat.js',FB+'firebase-firestore-compat.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(async c=>{
