@@ -51,7 +51,7 @@ th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);white-spac
 <div id="app" hidden>
 <nav><button data-tab="sell">ຂາຍ</button><button data-tab="stock">ສິນຄ້າ / ສະຕັອກ</button><button data-tab="report">ຍອດຂາຍ</button></nav>
 <div id="msg" role="alert"></div>
-<div class="box" id="cambox" hidden><div id="reader" style="max-width:420px"></div><div class="row"><button type="button" id="camstop">ປິດກ້ອງ</button></div></div>
+<div class="box" id="cambox" hidden><div id="reader" style="max-width:420px"></div><div class="row"><button type="button" id="camstop">ປິດກ້ອງ</button><button type="button" id="camtorch" hidden>🔦 ໄຟສາຍ</button><label id="zoomwrap" hidden style="display:flex;align-items:center;gap:6px">ຊູມ <input type="range" id="camzoom" style="flex:1;min-width:90px"></label></div><div class="mute">ຖືມືຖືຫ່າງປະມານ 10–20 ຊມ ແລະ ແຕະທີ່ໜ້າຈໍເພື່ອໃຫ້ກ້ອງຈັບໂຟກັດ. ບາໂຄດນ້ອຍໃຫ້ເລື່ອນ "ຊູມ".</div></div>
 
 <section id="sell"><div class="sell">
  <div>
@@ -70,6 +70,7 @@ th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);white-spac
 
 <section id="stock" hidden>
  <div class="box"><button type="button" class="p" id="cam-form" style="width:100%">ໃຊ້ກ້ອງຍິງສິນຄ້າເຂົ້າສະຕັອກ</button>
+  <button type="button" id="cam-edit" style="width:100%;margin-top:8px">✏️ ສະແກນເພື່ອແກ້ໄຂສິນຄ້າ</button>
   <div id="inbox" hidden><h2 id="inname" style="margin-top:12px"></h2><div class="form">
    <label>ຈຳນວນທີ່ຮັບເຂົ້າ<input id="in-qty" type="number" min="1" step="1" inputmode="numeric"></label>
    <label>ຫົວໜ່ວຍທີ່ຮັບເຂົ້າ<select id="in-unit"></select></label>
@@ -367,8 +368,10 @@ $('addlot').onclick=()=>{formLots.push({q:'',exp:''});drawLots()};
 function resetForm(){editing=null;$('pform').reset();$('newcatbox').hidden=true;formLots=[{q:'',exp:''}];drawLots();formImg='';drawImg();$('ftitle').textContent='ເພີ່ມສິນຄ້າໃໝ່'}
 $('freset').onclick=resetForm;
 $('f-barcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('f-name').focus()}});
+/* open the edit form for one product (from the list, or from a barcode scan) */
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return say('ບໍ່ພົບສິນຄ້ານີ້',true);editing=p.id;F.forEach(k=>$('f-'+k).value=p[k]??'');$('newcatbox').hidden=true;fillCats();$('f-cat').value=catOf(p);$('f-pin').checked=!!p.pin;formLots=lotsOf(p).map(l=>({q:l.q,exp:l.exp||''}));if(!formLots.length)formLots=[{q:'',exp:''}];drawLots();formImg=p.img||'';drawImg();$('ftitle').textContent='ແກ້ໄຂ: '+p.name;$('pform').scrollIntoView()}
 $('plist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
- closeIn();if(b.dataset.edit){const p=products.find(x=>x.id===b.dataset.edit);if(!p)return;editing=p.id;F.forEach(k=>$('f-'+k).value=p[k]??'');$('newcatbox').hidden=true;fillCats();$('f-cat').value=catOf(p);$('f-pin').checked=!!p.pin;formLots=lotsOf(p).map(l=>({q:l.q,exp:l.exp||''}));if(!formLots.length)formLots=[{q:'',exp:''}];drawLots();formImg=p.img||'';drawImg();$('ftitle').textContent='ແກ້ໄຂ: '+p.name;$('pform').scrollIntoView()}
+ closeIn();if(b.dataset.edit)editProduct(b.dataset.edit);
  else{if(b.textContent!=='ຢືນຢັນລຶບ?'){b.textContent='ຢືນຢັນລຶບ?';return}try{await delProduct(b.dataset.rm);say('ລຶບແລ້ວ')}catch(err){say('ລຶບບໍ່ສຳເລັດ',true)}}};
 $('pform').onsubmit=async e=>{e.preventDefault();if(!ready)return say('ລໍຖ້າໂຫຼດຂໍ້ມູນກ່ອນ',true);
  const d={};F.forEach(k=>d[k]=['barcode','name','packBarcode'].includes(k)?$('f-'+k).value.trim():Number($('f-'+k).value));
@@ -436,23 +439,41 @@ $('csv').onclick=()=>{const cell=v=>{let s=String(v);if(/^[=+\-@]/.test(s))s="'"
 
 $('day').value=today();tab('sell');drawCart();drawStock();drawReport();
 /* camera */
-let cam=null,camBusy=false,lastCode='',lastSeen=0,actx=null;
+let cam=null,camBusy=false,lastCode='',lastSeen=0,lastAccept=0,seen={},acc={},actx=null;
 function beep(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
  const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='sine';o.frequency.value=1200;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.12);
  o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.13)}catch(e){}}
 async function stopCam(){const c=cam;cam=null;$('cambox').hidden=true;if(c){try{await c.stop();c.clear()}catch(e){}}}
+/* Camera tuning: continuous autofocus, zoom slider, torch, tap-to-refocus. Every part is optional: phones that lack a feature simply do not show its control. */
+const camTrack=()=>{try{return document.querySelector('#reader video').srcObject.getVideoTracks()[0]}catch(e){return null}};
+async function camTune(){
+ const t=camTrack();$('camtorch').hidden=true;$('zoomwrap').hidden=true;if(!t||!t.getCapabilities)return;
+ let caps={};try{caps=t.getCapabilities()||{}}catch(e){}
+ try{await t.applyConstraints({width:{ideal:1920},height:{ideal:1080}})}catch(e){}           /* more pixels = small barcodes stay readable */
+ try{if((caps.focusMode||[]).includes('continuous'))await t.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+ if(caps.zoom&&caps.zoom.max>caps.zoom.min){const z=$('camzoom');z.min=caps.zoom.min;z.max=caps.zoom.max;z.step=caps.zoom.step||.1;
+  const start=Math.min(caps.zoom.max,Math.max(caps.zoom.min,caps.zoom.min+(caps.zoom.max-caps.zoom.min)*.15));z.value=start;
+  try{await t.applyConstraints({advanced:[{zoom:start}]})}catch(e){}
+  z.oninput=()=>{try{t.applyConstraints({advanced:[{zoom:Number(z.value)}]})}catch(e){}};$('zoomwrap').hidden=false}
+ if(caps.torch){let on=false;$('camtorch').onclick=async()=>{on=!on;try{await t.applyConstraints({advanced:[{torch:on}]})}catch(e){on=!on}};$('camtorch').hidden=false}}
+$('reader').addEventListener('click',async()=>{const t=camTrack();if(!t||!t.getCapabilities)return;let caps={};try{caps=t.getCapabilities()||{}}catch(e){return}
+ const m=caps.focusMode||[];try{if(m.includes('single-shot')){await t.applyConstraints({advanced:[{focusMode:'single-shot'}]});setTimeout(()=>{if(m.includes('continuous'))t.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})},900)}
+  else if(m.includes('continuous'))await t.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}});
 async function startCam(onCode){
  if(camBusy)return;camBusy=true;try{actx=actx||new(window.AudioContext||window.webkitAudioContext);actx.resume()}catch(e){}
  try{await stopCam();
   if(!window.Html5Qrcode)return say('ໂຫຼດຕົວອ່ານບາໂຄດບໍ່ໄດ້. ກວດອິນເຕີເນັດ ແລ້ວໂຫຼດໜ້າໃໝ່.',true);
-  $('cambox').hidden=false;lastCode='';
+  $('cambox').hidden=false;lastCode='';lastAccept=0;seen={};acc={};
   const F=Html5QrcodeSupportedFormats;
   const c=new Html5Qrcode('reader',{formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE]});
-  await c.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.floor(w*.85),height:Math.floor(h*.45)})},code=>{
-   if(cam!==c)return;const t=Date.now(),same=code===lastCode&&t-lastSeen<1500;
-   if(code===lastCode)lastSeen=t;           /* held in view: count once */
-   if(same)return;lastCode=code;lastSeen=t;navigator.vibrate?.(80);beep();onCode(code)},()=>{});
-  cam=c;$('cambox').scrollIntoView({block:'nearest'});
+  await c.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.floor(w*.85),height:Math.floor(h*.45)})},code=>{
+   if(cam!==c)return;const t=Date.now();
+   /* one scan = one item. Holding the code in view must not repeat: the same code is accepted again only after it left the view for 2 s AND 3 s have passed since the last add; a different code needs 0.7 s */
+   const gap=t-(seen[code]||0);seen[code]=t;                 /* per code, so two barcodes in view cannot ping-pong */
+   if(gap<2000||t-(acc[code]||0)<3000)return;
+   if(t-lastAccept<700)return;
+   lastAccept=t;acc[code]=t;navigator.vibrate?.(80);beep();onCode(code)},()=>{});
+  cam=c;$('cambox').scrollIntoView({block:'nearest'});camTune();
  }catch(e){$('cambox').hidden=true;say('ເປີດກ້ອງບໍ່ໄດ້. ອະນຸຍາດໃຫ້ໃຊ້ກ້ອງ ແລະ ເປີດຜ່ານລິ້ງ https.',true)}
  finally{camBusy=false}}
 $('cam-sell').onclick=()=>startCam(code=>{const f=byCode(code);f?add(f.p,f.pack):say('ບໍ່ພົບບາໂຄດ '+code+'. ເພີ່ມສິນຄ້າກ່ອນ.',true)});
@@ -464,6 +485,7 @@ function stockIn(code){stopCam();closeIn();resetForm();const f=byCode(code),p=f?
  if(p){inId=p.id;$('in-unit').innerHTML='<option value="1">ຫົວໜ່ວຍຍ່ອຍ</option>'+(hasPack(p)?`<option value="${Number(p.packSize)}">ແພັກ (x${Number(p.packSize)})</option>`:'');if(f?.pack)$('in-unit').selectedIndex=1;$('inname').textContent=p.name+' (ເຫຼືອ '+p.stock+(lotsOf(p).length?': '+lotsOf(p).map(l=>l.q+' ໝົດ '+(l.exp||'-')).join(', '):'')+')';$('inbox').hidden=false;say('ພົບສິນຄ້າ. ໃສ່ຈຳນວນທີ່ຮັບເຂົ້າ.');$('inbox').scrollIntoView({block:'center'});inCostFill();$('in-qty').focus()}
  else{$('f-barcode').value=code;say('ສິນຄ້າໃໝ່: '+code+'. ໃສ່ລາຍລະອຽດ ແລ້ວບັນທຶກ.');$('pform').scrollIntoView();$('f-name').focus()}}
 $('cam-form').onclick=()=>{closeIn();say('');startCam(stockIn)};
+$('cam-edit').onclick=()=>{closeIn();say('');startCam(code=>{const f=byCode(code);if(!f)return say('ບໍ່ພົບສິນຄ້າບາໂຄດ '+code+'. ຖ້າເປັນສິນຄ້າໃໝ່ ໃຫ້ໃຊ້ປຸ່ມ "ຍິງສິນຄ້າເຂົ້າສະຕັອກ".',true);stopCam();say('');editProduct(f.p.id)})};
 $('in-cancel').onclick=()=>{closeIn();say('')};
 $('in-unit').onchange=inCostFill;$('in-cost').oninput=inCostHint;$('in-qty').oninput=inCostHint;
 $('in-save').onclick=async()=>{const p=products.find(x=>x.id===inId),count=Number($('in-qty').value),n=count*Number($('in-unit').value),ex=$('in-expiry').value;
