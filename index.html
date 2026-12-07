@@ -95,7 +95,7 @@ th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);white-spac
   <div class="row"><b>ຮູບສິນຄ້າ</b><img id="imgprev" alt="" hidden style="width:56px;height:56px;object-fit:cover;border-radius:6px"><input type="file" id="f-img" accept="image/*" hidden><input type="file" id="f-cam" accept="image/*" capture="environment" hidden><button type="button" id="camimg">📷 ຖ່າຍຮູບ</button><button type="button" id="pickimg">🖼 ເລືອກຈາກຄັງຮູບ</button><button type="button" id="delimg" hidden>ລຶບຮູບ</button></div>
   <h2 style="margin-top:12px">ຂາຍສົ່ງເປັນແພັກ / ແກັດ (ຖ້າບໍ່ມີ ໃຫ້ປະຫວ່າງ)</h2>
   <div class="mute">ຕົ້ນທຶນ, ລາຄາຂາຍ ແລະ ສະຕັອກຂ້າງເທິງ ແມ່ນຂອງ 1 ຫົວໜ່ວຍຍ່ອຍ</div><div class="form">
-  <label>1 ແພັກມີຈັກຫົວໜ່ວຍຍ່ອຍ<input id="f-packSize" type="number" min="2" step="1"></label>
+  <label>1 ແພັກມີຈັກຫົວໜ່ວຍຍ່ອຍ (ໃສ່ 1 ໄດ້ ຖ້າຂາຍສົ່ງເປັນໜ່ວຍ)<input id="f-packSize" type="number" min="1" step="1"></label>
   <label>ລາຄາສົ່ງຕໍ່ 1 ແພັກ (ກີບ)<input id="f-packPrice" type="number" min="1"></label>
   <label>ບາໂຄດຢູ່ກັບ / ແພັກ<input id="f-packBarcode" autocomplete="off"></label></div>
   <div class="row"><button type="button" id="cam-pack">ໃຊ້ກ້ອງຍິງບາໂຄດແພັກ</button></div>
@@ -118,7 +118,7 @@ th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);white-spac
 </section>
 </div>
 </main>
-<div id="ver" style="text-align:center;font-size:11px;color:#888;padding:10px 0 24px">ລຸ້ນ 17</div>
+<div id="ver" style="text-align:center;font-size:11px;color:#888;padding:10px 0 24px">ລຸ້ນ 18</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -162,7 +162,7 @@ function tab(name){for(const s of ['sell','stock','report'])$(s).hidden=s!==name
  if(name==='sell'){if(typeof drawQuick==='function'&&ready)drawQuick()}}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{stopCam();pcamStop();closeIn();say('');tab(b.dataset.tab)});
 
-const hasPack=p=>p.packSize>1&&p.packPrice>0;
+const hasPack=p=>p.packSize>=1&&p.packPrice>0;
 const pieces=(id,skip)=>cart.reduce((a,l)=>a+(l.id===id&&l!==skip?l.qty*l.size:0),0);
 function lineFor(p,pack,qty){const size=pack?p.packSize:1;return{id:p.id,pack,size,qty,name:p.name+(pack?' (ສົ່ງ: ແພັກ x'+size+')':''),price:pack?p.packPrice:p.price,cost:p.cost*size}}
 function add(p,pack=false){
@@ -385,7 +385,7 @@ $('pform').onsubmit=async e=>{e.preventDefault();if(!ready)return say('ລໍຖ
  const merged={};formLots.filter(l=>l.q!==''&&Number(l.q)>0).forEach(l=>merged[l.exp]=(merged[l.exp]||0)+Number(l.q));
  const lots=Object.entries(merged).map(([exp,q])=>({q,exp}));
  if(!d.name)return say('ໃສ່ຊື່ສິນຄ້າ',true);
- if(d.packSize||d.packPrice||d.packBarcode){if(!Number.isInteger(d.packSize)||d.packSize<2||!(d.packPrice>0))return say('ຂາຍສົ່ງ: ໃສ່ຈຳນວນໃນແພັກ (2 ຂຶ້ນໄປ) ແລະ ລາຄາສົ່ງ',true)}
+ if(d.packSize||d.packPrice||d.packBarcode){if(!Number.isInteger(d.packSize)||d.packSize<1||!(d.packPrice>0))return say('ຂາຍສົ່ງ: ໃສ່ຈຳນວນໃນແພັກ (1 ຂຶ້ນໄປ) ແລະ ລາຄາສົ່ງ',true)}
  if(d.packBarcode===d.barcode)d.packBarcode=''; /* same code: switch in cart */
  const codes=[d.barcode,d.packBarcode].filter(Boolean);
  const dup=products.find(p=>p.id!==editing&&[p.barcode,p.packBarcode].some(c=>c&&codes.includes(c)));if(dup)return say('ບາໂຄດນີ້ມີແລ້ວ: '+dup.name+'. ກົດ "ແກ້ໄຂ" ໃນລາຍການ.',true);
