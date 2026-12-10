@@ -70,6 +70,8 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-
 .pc .ac{display:flex;gap:6px;margin-top:6px}.pc .ac button{min-height:36px;padding:4px 14px;font-size:14px}
 #plisthead{display:none}
 .pg label[hidden]{display:none!important}
+.hd{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;width:40px;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--mute);flex:none;letter-spacing:-4px}
+.srt{align-items:center}.srt.drag{position:relative;z-index:5;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.3);border-radius:12px}.srt.drag .hd{cursor:grabbing;color:var(--acc)}
 .ubox label,.pg label,#adv label,#pform .form label:has(#f-mBarcode){display:block!important;line-height:1.4}.ubox label>input,.pg label>input,#adv label>input,#adv label>.srow,#pform .form label>.srow{margin-top:4px;display:flex}.ubox label>input,.pg label>input,#adv label>input{display:block;width:100%}
 .ubox{background:var(--acc2);border-radius:14px;padding:12px;margin-bottom:12px}.u3{grid-template-columns:1fr 1fr 1fr!important}.u3 label{font-size:12px}
 .pg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pg label{display:grid;gap:4px;font-size:12.5px;font-weight:600}.pg input{width:100%;font-weight:700}
@@ -123,7 +125,7 @@ body.lock{overflow:hidden}
    <label>ຕົ້ນທຶນຕໍ່ຫົວໜ່ວຍທີ່ຮັບເຂົ້າ (ກີບ)<input id="in-cost" class="money" inputmode="numeric"></label></div><div class="mute" id="in-total"></div>
    <div class="row"><button type="button" class="p" id="in-save">ເພີ່ມເຂົ້າສະຕັອກ</button><button type="button" id="in-cancel">ຍົກເລີກ</button></div></div></div>
 <div class="box"><h2 style="margin:0"><button type="button" id="pm-toggle" aria-expanded="false" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left"><span>ຈັດລຽງປຸ່ມຂາຍດ່ວນ</span><span id="pm-arrow" style="font-size:20px">▸</span></button></h2>
- <div id="pm-body" hidden style="margin-top:10px"><div class="mute">ປຸ່ມຂາຍດ່ວນຢູ່ໜ້າຂາຍຈະລຽງຕາມນີ້. ກົດ ▲ ▼ ເພື່ອຍ້າຍ. ສິນຄ້າທີ່ຍັງບໍ່ເປັນຂາຍດ່ວນ ໃຫ້ໄປຕິ໊ກ "ໃສ່ເປັນປຸ່ມຂາຍດ່ວນ" ໃນຟອມສິນຄ້າ.</div><div id="pm-list"></div></div></div>
+ <div id="pm-body" hidden style="margin-top:10px"><div class="mute">ປຸ່ມຂາຍດ່ວນຢູ່ໜ້າຂາຍຈະລຽງຕາມນີ້. ກົດຄ້າງທີ່ ⋮⋮ ແລ້ວລາກຂຶ້ນ/ລົງ ເພື່ອຍ້າຍ. ສິນຄ້າທີ່ຍັງບໍ່ເປັນຂາຍດ່ວນ ໃຫ້ໄປຕິ໊ກ "ໃສ່ເປັນປຸ່ມຂາຍດ່ວນ" ໃນຟອມສິນຄ້າ.</div><div id="pm-list"></div></div></div>
 <div class="box"><h2 style="margin:0"><button type="button" id="cm-toggle" aria-expanded="false" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left"><span>ຈັດການໝວດໝູ່</span><span id="cm-arrow" style="font-size:20px">▸</span></button></h2>
  <div id="cm-body" hidden style="margin-top:10px">
   <div class="row"><input id="cm-name" placeholder="ຊື່ໝວດໃໝ່ ເຊັ່ນ ຢາແກ້ປວດ" maxlength="40" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="p" id="cm-add">ເພີ່ມໝວດ</button></div>
@@ -188,7 +190,7 @@ body.lock{overflow:hidden}
 </section>
 </div>
 </main>
-<div id="ver" style="text-align:center;font-size:11px;color:#888;padding:10px 0 24px">ລຸ້ນ 29</div>
+<div id="ver" style="text-align:center;font-size:11px;color:#888;padding:10px 0 24px">ລຸ້ນ 30</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -414,17 +416,35 @@ async function saveCatList(list){catList=list;catKey='';await queued(db.collecti
 function setCm(open){$('cm-body').hidden=!open;$('cm-arrow').textContent=open?'▾':'▸';$('cm-toggle').setAttribute('aria-expanded',open);try{localStorage.setItem('cm-open',open?'1':'0')}catch(e){}}
 $('cm-toggle').onclick=()=>setCm($('cm-body').hidden);
 setCm(lsGet('cm-open')==='1');
-function drawCatMgr(){const cnt={};products.forEach(p=>{const c=catOf(p);cnt[c]=(cnt[c]||0)+1});
+
+/* ===== ລາກເພື່ອຍ້າຍລຳດັບ: ຈັບທີ່ ⋮⋮ ແລ້ວລາກ ===== */
+let sortBusy=false;
+function makeSortable(box,onDone){
+ box.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h||!box.contains(h)||e.button>0)return;
+  const row=h.closest('.srt');if(!row||sortBusy)return;e.preventDefault();sortBusy=true;
+  const before=[...box.querySelectorAll('.srt')].map(r=>r.dataset.id).join('\u0001');
+  const r0=row.getBoundingClientRect(),grab=e.clientY-r0.top;let y=e.clientY,raf=0;
+  row.classList.add('drag');try{h.setPointerCapture(e.pointerId)}catch(x){}
+  const place=()=>{row.style.transform='';const nat=row.getBoundingClientRect(),want=y-grab,mid=want+nat.height/2;
+   const prev=row.previousElementSibling,next=row.nextElementSibling;
+   if(prev&&prev.classList.contains('srt')){const p=prev.getBoundingClientRect();if(mid<p.top+p.height/2){box.insertBefore(row,prev);return place()}}
+   if(next&&next.classList.contains('srt')){const n=next.getBoundingClientRect();if(mid>n.top+n.height/2){box.insertBefore(next,row);return place()}}
+   row.style.transform='translateY('+(want-nat.top)+'px)'};
+  const loop=()=>{if(y<90)window.scrollBy(0,-14);else if(y>innerHeight-90)window.scrollBy(0,14);place();raf=requestAnimationFrame(loop)};
+  raf=requestAnimationFrame(loop);
+  const mv=ev=>{y=ev.clientY},up=async()=>{cancelAnimationFrame(raf);h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
+   row.style.transform='';row.classList.remove('drag');const ids=[...box.querySelectorAll('.srt')].map(r=>r.dataset.id);
+   try{if(ids.join('\u0001')!==before)await onDone(ids)}catch(err){say('ຍ້າຍບໍ່ສຳເລັດ: '+(err.code||''),true)}sortBusy=false;drawCatMgr();drawPinMgr();drawQuick();fillCats()};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)})}
+function drawCatMgr(){if(sortBusy)return;const cnt={};products.forEach(p=>{const c=catOf(p);cnt[c]=(cnt[c]||0)+1});
  $('cm-list').innerHTML=allCats().map(c=>cmEdit===c
   ?`<div class="row"><input data-cmin="${esc(c)}" value="${esc(c)}" maxlength="40" style="flex:1;min-width:0"><button type="button" class="p" data-cmsave="${esc(c)}">ບັນທຶກ</button><button type="button" data-cmcancel="1">ຍົກເລີກ</button></div>`
-  :`<div class="row" style="justify-content:space-between"><span>${esc(c)} <span class="mute">(${cnt[c]||0} ສິນຄ້າ)</span></span><span><button type="button" data-cmup="${esc(c)}" aria-label="ຍ້າຍຂຶ້ນ">▲</button> <button type="button" data-cmdn="${esc(c)}" aria-label="ຍ້າຍລົງ">▼</button> <button type="button" data-cmren="${esc(c)}">ປ່ຽນຊື່</button> <button type="button" data-cmdel="${esc(c)}">ລຶບ</button></span></div>`).join('')}
+  :`<div class="row srt" data-id="${esc(c)}" style="justify-content:space-between;flex-wrap:nowrap"><span class="hd" aria-label="ລາກເພື່ອຍ້າຍ">⋮⋮</span><span style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(c)} <span class="mute">(${cnt[c]||0} ສິນຄ້າ)</span></span><span style="flex:none"><button type="button" data-cmren="${esc(c)}">ປ່ຽນຊື່</button> <button type="button" data-cmdel="${esc(c)}">ລຶບ</button></span></div>`).join('')}
 $('cm-add').onclick=async()=>{if(!ready)return say('ລໍຖ້າໂຫຼດຂໍ້ມູນກ່ອນ',true);const n=cleanCat($('cm-name').value);
  if(!n)return say('ພິມຊື່ໝວດກ່ອນ',true);if(hasCat(n))return say('ມີໝວດນີ້ແລ້ວ',true);
  try{await saveCatList([...allCats(),n]);$('cm-name').value='';say('ເພີ່ມໝວດແລ້ວ: '+n);drawCatMgr()}catch(e){say('ບັນທຶກໝວດບໍ່ສຳເລັດ: '+(e.code||''),true)}};
 $('cm-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cm-add').click()}});
 $('cm-list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.cmup!==undefined||b.dataset.cmdn!==undefined){const c=b.dataset.cmup??b.dataset.cmdn,l=allCats(),i=l.indexOf(c),j=i+(b.dataset.cmup!==undefined?-1:1);
-  if(i<0||j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];try{await saveCatList(l);drawCatMgr();drawQuick();fillCats()}catch(err){say('ຍ້າຍບໍ່ສຳເລັດ: '+(err.code||''),true)}return}
  if(b.dataset.cmren!==undefined){cmEdit=b.dataset.cmren;drawCatMgr();return}
  if(b.dataset.cmcancel){cmEdit='';drawCatMgr();return}
  if(b.dataset.cmdel!==undefined){const c=b.dataset.cmdel;
@@ -440,12 +460,11 @@ $('cm-list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
 
 /* ===== ຈັດລຽງປຸ່ມຂາຍດ່ວນ (ສິນຄ້າມີ field ord) ===== */
 const pinOrdered=()=>products.filter(p=>p.pin).sort((a,b)=>(a.ord??1e9)-(b.ord??1e9)||a.name.localeCompare(b.name));
-function drawPinMgr(){const l=pinOrdered();$('pm-list').innerHTML=l.map((p,i)=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span style="min-width:0;overflow-wrap:anywhere">${i+1}. ${esc(p.name)}</span><span style="flex:none"><button type="button" data-pmup="${esc(p.id)}" aria-label="ຍ້າຍຂຶ້ນ">▲</button> <button type="button" data-pmdn="${esc(p.id)}" aria-label="ຍ້າຍລົງ">▼</button></span></div>`).join('')||'<div class="mute">ຍັງບໍ່ມີສິນຄ້າຂາຍດ່ວນ</div>'}
+function drawPinMgr(){if(sortBusy)return;const l=pinOrdered();$('pm-list').innerHTML=l.map((p,i)=>`<div class="row srt" data-id="${esc(p.id)}" style="flex-wrap:nowrap"><span class="hd" aria-label="ລາກເພື່ອຍ້າຍ">⋮⋮</span><span style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(p.name)}</span></div>`).join('')||'<div class="mute">ຍັງບໍ່ມີສິນຄ້າຂາຍດ່ວນ</div>'}
 function setPm(open){$('pm-body').hidden=!open;$('pm-arrow').textContent=open?'▾':'▸';$('pm-toggle').setAttribute('aria-expanded',open);if(open)drawPinMgr()}
+makeSortable($('cm-list'),ids=>saveCatList(ids));
+makeSortable($('pm-list'),async ids=>{const byId=Object.fromEntries(products.map(p=>[p.id,p])),bt=db.batch();ids.forEach((id,n)=>{if(byId[id]&&byId[id].ord!==n*10)bt.update(db.collection('products').doc(id),{ord:n*10})});await queued(bt.commit())});
 $('pm-toggle').onclick=()=>setPm($('pm-body').hidden);
-$('pm-list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.pmup||b.dataset.pmdn,l=pinOrdered(),i=l.findIndex(p=>p.id===id),j=i+(b.dataset.pmup?-1:1);
- if(i<0||j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];b.disabled=true;
- try{const bt=db.batch();l.forEach((p,n)=>{if(p.ord!==n*10)bt.update(db.collection('products').doc(p.id),{ord:n*10})});await queued(bt.commit())}catch(err){say('ຍ້າຍບໍ່ສຳເລັດ: '+(err.code||''),true)}drawPinMgr();drawQuick()}
 $('q').oninput=drawStock;$('filter').onchange=drawStock;$('catfilter').onchange=drawStock;
 const F=['barcode','name','cost','price','low','packSize','packPrice','packBarcode','uName','mName','mSize','mPrice','mBarcode','packName'];
 const FS=['barcode','name','packBarcode','uName','mName','mBarcode','packName'];
