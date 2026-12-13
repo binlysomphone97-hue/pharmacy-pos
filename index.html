@@ -191,7 +191,7 @@ body.lock{overflow:hidden}
 </section>
 </div>
 </main>
-<div id="ver" style="text-align:center;font-size:11px;color:#888;padding:10px 0 24px">ລຸ້ນ 31</div>
+<div id="ver" style="text-align:center;font-size:11px;color:#888;padding:10px 0 24px">ລຸ້ນ 32</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -270,13 +270,13 @@ const fmtInput=el=>{const d=el.value.replace(/\D/g,'');el.value=d?Number(d).toLo
 document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('money'))fmtInput(e.target)});
 const paidVal=()=>Number($('paid').value.replace(/[^\d]/g,''));
 function drawCart(){
- $('cart').innerHTML=cart.map((l,i)=>`<tr><td style="white-space:normal;min-width:150px">${esc(l.name)}${(p=>p&&sunits(p).length>1?(nu=>`<br><button data-sw="${i}">ປ່ຽນເປັນ ${esc(nu.name)}${nu.pack?' (ຂາຍສົ່ງ)':''}</button>`)(nextUnit(p,l.k)):'')(products.find(x=>x.id===l.id))}</td><td><input type="number" min="1" value="${l.qty}" data-i="${i}" style="width:58px" aria-label="ຈຳນວນ"></td><td class="r">${fmt(l.price)}</td><td class="r">${fmt(l.price*l.qty)}</td><td><button data-del="${i}">ລຶບ</button></td></tr>`).join('')||'<tr><td colspan="5" class="mute">ຍັງບໍ່ມີລາຍການ. ຍິງບາໂຄດເພື່ອເລີ່ມ.</td></tr>';
+ $('cart').innerHTML=cart.map((l,i)=>`<tr><td style="white-space:normal;min-width:150px">${esc(l.name)}${(p=>p&&sunits(p).length>1?(nu=>`<br><button data-sw="${i}">ປ່ຽນເປັນ ${esc(nu.name)}${nu.pack?' (ຂາຍສົ່ງ)':''}</button>`)(nextUnit(p,l.k)):'')(products.find(x=>x.id===l.id))}</td><td><input type="number" min="1" value="${l.qty}" data-i="${i}" style="width:58px" aria-label="ຈຳນວນ"></td><td class="r"><input class="money" inputmode="numeric" value="${fmt(l.price)}" data-pr="${i}" style="width:92px;text-align:right" aria-label="ລາຄາ"></td><td class="r">${fmt(l.price*l.qty)}</td><td><button data-del="${i}">ລຶບ</button></td></tr>`).join('')||'<tr><td colspan="5" class="mute">ຍັງບໍ່ມີລາຍການ. ຍິງບາໂຄດເພື່ອເລີ່ມ.</td></tr>';
  $('total').textContent=fmt(sum());$('bartotal').textContent=fmt(sum())+' ກີບ';drawChange();if(typeof drawQuick==='function'&&ready)drawQuick()}
 function fillDcust(){const sel=$('dcust');if(!sel)return;const v=sel.value;sel.innerHTML='<option value="">— ເລືອກຄົນ —</option>'+debtors.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+'<option value="__new">➕ ຄົນໃໝ່...</option>';if(v&&[...sel.options].some(o=>o.value===v))sel.value=v;$('dnewbox').hidden=sel.value!=='__new'}
 function drawChange(){const cash=$('method').selectedIndex===0;$('cashbox').hidden=!cash;$('debtbox').hidden=$('method').value!=='ຕິດໜີ້';
  const c=paidVal()-sum();$('change').textContent=$('paid').value?(c<0?'ຍັງຂາດ '+fmt(-c):fmt(c)):'0';
  $('pay').disabled=!ready||busy||!cart.length}
-$('cart').onchange=e=>{const l=cart[e.target.dataset.i];if(!l)return;const p=products.find(x=>x.id===l.id);
+$('cart').onchange=e=>{if(e.target.dataset.pr!==undefined){const l=cart[e.target.dataset.pr];if(l){const v=nv(e.target);if(v>=0&&e.target.value!=='')l.price=v;drawCart()}return}const l=cart[e.target.dataset.i];if(!l)return;const p=products.find(x=>x.id===l.id);
  let q=Math.max(1,Math.floor(Number(e.target.value)||1));if(p){const max=Math.floor((sellable(p)-pieces(l.id,l))/l.size);if(q>max){q=Math.max(1,max);say('ເຫຼືອທີ່ຂາຍໄດ້ '+sellable(p)+' ຫົວໜ່ວຍຍ່ອຍ',true)}}l.qty=q;drawCart()};
 $('cart').onclick=e=>{if(e.target.dataset.sw!==undefined&&!busy)return toggle(Number(e.target.dataset.sw));const i=e.target.dataset.del;if(i!==undefined&&!busy){cart.splice(i,1);drawCart()}};
 function addFree(){const amt=nv($('fa-amt'));if(!(amt>0))return say('ໃສ່ຍອດເງິນກ່ອນ',true);
@@ -383,7 +383,7 @@ $('pay').onclick=async()=>{
    const ex=debtors.find(p=>p.name.toLowerCase()===nm.toLowerCase());cust=ex?{id:ex.id,name:ex.name,isNew:false}:{id:newDid(),name:nm,isNew:true}}
   else{const ex=debtors.find(p=>p.id===v);if(!ex)return say('ບໍ່ພົບຄົນນີ້ ລອງເລືອກໃໝ່',true);cust={id:ex.id,name:ex.name,isNew:false}}}
  for(const l of cart){if(l.free)continue;const p=products.find(x=>x.id===l.id);
-  if(!p||sellable(p)<pieces(l.id)||(u=>!u||u.size!==l.size||u.price!==l.price)(sunits(p).find(x=>x.k===l.k)))return say('ກວດ "'+l.name+'" ຄືນ: ສະຕັອກບໍ່ພໍ, ໝົດອາຍຸ, ລາຄາປ່ຽນ ຫຼື ຖືກລຶບ. ລຶບອອກຈາກບິນ ແລ້ວເພີ່ມໃໝ່.',true)}
+  if(!p||sellable(p)<pieces(l.id)||(u=>!u||u.size!==l.size)(sunits(p).find(x=>x.k===l.k)))return say('ກວດ "'+l.name+'" ຄືນ: ສະຕັອກບໍ່ພໍ, ໝົດອາຍຸ, ລາຄາປ່ຽນ ຫຼື ຖືກລຶບ. ລຶບອອກຈາກບິນ ແລ້ວເພີ່ມໃໝ່.',true)}
  busy=true;drawChange();const id=newId(),now=new Date();
  const sale={at:now.getTime(),day:today(now),method:$('method').value,total,paid,change:isDebt?0:paid-total,items:cart.map(l=>({...l}))};
  if(cust){sale.cust=cust.name;sale.pid=cust.id}
