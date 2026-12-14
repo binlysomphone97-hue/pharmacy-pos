@@ -96,7 +96,8 @@ footer{text-align:center;color:#8b9991;font-size:11px;padding:12px 0 28px}
   <label>ຈຳນວນເງິນ (ກີບ)</label><input id="saleAmount" class="m" inputmode="numeric" placeholder="ຕົວຢ່າງ 50,000" autocomplete="off">
   <div class="amounts"><button type="button" data-amount="5000">5,000</button><button type="button" data-amount="10000">10,000</button><button type="button" data-amount="20000">20,000</button><button type="button" data-amount="50000">50,000</button><button type="button" data-amount="100000">100,000</button></div>
   <label>ໝາຍເຫດ (ຖ້າມີ)</label><input id="saleNote" placeholder="ບໍ່ຈຳເປັນ" autocomplete="off">
-  <button class="primary" id="saveSale">ບັນທຶກການຂາຍ</button>
+  <label>ຊື່ລູກຄ້າ (ໃສ່ສະເພາະຕອນຕິດໜີ້)</label><input id="saleCustomer" list="custlist" placeholder="ຊື່ລູກຄ້າທີ່ຕິດໜີ້" autocomplete="off"><datalist id="custlist"></datalist>
+  <div class="grid" style="margin-top:15px"><button class="primary" id="saveSaleDebt" style="margin-top:0;background:linear-gradient(120deg,#8a4b08,#d98a1c)">① ບັນທຶກຕິດໜີ້</button><button class="primary" id="saveSale" style="margin-top:0">② ບັນທຶກເງິນປົກກະຕິ</button></div>
  </div>
  <div class="panel"><h2>ຍອດຂາຍມື້ນີ້</h2><div class="cards" id="todaySales"></div><div id="todayList" style="margin-top:8px"></div></div>
 </section>
@@ -172,7 +173,7 @@ footer{text-align:center;color:#8b9991;font-size:11px;padding:12px 0 28px}
 <section id="history" class="tab hidden">
  <div class="panel"><h2>ປະຫວັດລາຍການ</h2><label>ກອງຕາມວັນທີ</label><input id="historyDate" type="date"><div id="historyList" style="margin-top:10px"></div><button class="secondary" id="exportCsv" style="width:100%;margin-top:12px">ສົ່ງອອກຂໍ້ມູນ CSV</button></div>
 </section>
-<footer id="ver">ລຸ້ນ 40</footer>
+<footer id="ver">ລຸ້ນ 41</footer>
 </main>
 <div class="bottom-dock" id="bottomDock">
   <button class="dock-item active" data-dock="sale"><span>＋</span><small>ຂາຍ</small></button>
@@ -218,6 +219,11 @@ function simpleSave(btn,type,dEl,cEl,aEl,nEl,okMsg){btn.onclick=()=>{if(add(type
 simpleSave($('saveSale'),'sale','saleDate','saleCat','saleAmount','saleNote','ບັນທຶກການຂາຍແລ້ວ');
 simpleSave($('savePurchase'),'purchase','purchaseDate','purchaseCat','purchaseAmount','purchaseNote','ບັນທຶກການຊື້ແລ້ວ');
 simpleSave($('saveExpense'),'expense','expenseDate','expenseCat','expenseAmount','expenseNote','ບັນທຶກລາຍຈ່າຍແລ້ວ');
+$('saveSaleDebt').onclick=()=>{const customer=$('saleCustomer').value.trim(),amount=nv($('saleAmount'));
+ if(!customer)return say('ໃສ່ຊື່ລູກຄ້າທີ່ຕິດໜີ້ກ່ອນ',true);if(!(amount>0))return say('ໃສ່ຈຳນວນເງິນ',true);
+ const old=debts.find(x=>x.customer===customer&&x.phone);
+ put('credits',newId('credits'),{date:$('saleDate').value||today(),customer,phone:old?old.phone:'',amount,note:[$('saleCat').value,$('saleNote').value.trim()].filter(Boolean).join(': '),at:Date.now()});
+ $('saleAmount').value='';$('saleNote').value='';$('saleCustomer').value='';say('ບັນທຶກຕິດໜີ້ '+customer+' ແລ້ວ ✓')};
 document.querySelectorAll('[data-amount]').forEach(b=>b.onclick=()=>{$('saleAmount').value=String(nv($('saleAmount'))+Number(b.dataset.amount));fmtInput($('saleAmount'))});
 /* debts */
 $('saveDebt').onclick=()=>{const customer=$('debtCustomer').value.trim(),amount=nv($('debtAmount'));
@@ -322,7 +328,7 @@ $('debtList').addEventListener('click',e=>{const x=e.target.closest('[data-ddel]
  const p=e.target.closest('[data-pick]');if(p){$('repayCustomer').value=p.dataset.pick;$('repayPanel').scrollIntoView({behavior:'smooth',block:'start'});$('repayAmount').focus()}});
 function render(){
  if(!ready)return;
- renderDebts();renderMeds();
+ renderDebts();renderMeds();$('custlist').innerHTML=[...new Set(debts.map(d=>d.customer))].map(c=>`<option value="${esc(c)}">`).join('');
  const t=today(),tr=records.filter(x=>x.date===t);
  $('todaySales').innerHTML=SALECATS.map(c=>metric(c,tr.filter(x=>x.type==='sale'&&x.category===c).reduce((a,x)=>a+x.amount,0))).join('')+metric('ລວມຂາຍມື້ນີ້',sumOf(tr,'sale'));
  $('todayList').innerHTML=newest(tr.filter(x=>x.type==='sale')).slice(0,8).map(rowHtml).join('');
