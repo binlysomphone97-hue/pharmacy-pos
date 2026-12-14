@@ -93,8 +93,9 @@ footer{text-align:center;color:#8b9991;font-size:11px;padding:12px 0 28px}
   <h2>ບັນທຶກການຂາຍ</h2><p class="sub">ໃສ່ແຕ່ຍອດເງິນທີ່ໄດ້ຮັບ</p>
   <label>ວັນທີ</label><input id="saleDate" type="date">
   <label>ປະເພດລາຍຮັບ</label><select id="saleCat"><option value="ຂາຍຢາ">ຂາຍຢາ</option><option value="ນ້ຳຫົວເສືອ">ນ້ຳຫົວເສືອ</option><option value="ນ້ຳດາວ">ນ້ຳດາວ</option><option value="ນ້ຳ Amazing">ນ້ຳ Amazing</option></select>
-  <label>ຈຳນວນເງິນ (ກີບ)</label><input id="saleAmount" class="m" inputmode="numeric" placeholder="ຕົວຢ່າງ 50,000" autocomplete="off">
+  <label>ຈຳນວນເງິນ (ກີບ)</label><div class="grid" style="grid-template-columns:1fr auto"><input id="saleAmount" class="m" inputmode="numeric" enterkeyhint="done" placeholder="ຕົວຢ່າງ 50,000" autocomplete="off"><button type="button" class="secondary" id="addSale" style="background:#e9f7ee;color:#0b6a3a;font-weight:800;padding:0 16px">＋ ເພີ່ມ</button></div>
   <div class="amounts"><button type="button" data-amount="5000">5,000</button><button type="button" data-amount="10000">10,000</button><button type="button" data-amount="20000">20,000</button><button type="button" data-amount="50000">50,000</button><button type="button" data-amount="100000">100,000</button></div>
+  <div id="pend" hidden style="margin-top:12px;border:1px dashed #9cc9aa;border-radius:14px;padding:8px 12px;background:#f7fcf8"></div>
   <label>ໝາຍເຫດ (ຖ້າມີ)</label><input id="saleNote" placeholder="ບໍ່ຈຳເປັນ" autocomplete="off">
   <label>ຊື່ລູກຄ້າ (ໃສ່ສະເພາະຕອນຕິດໜີ້)</label><input id="saleCustomer" list="custlist" placeholder="ຊື່ລູກຄ້າທີ່ຕິດໜີ້" autocomplete="off"><datalist id="custlist"></datalist>
   <div class="grid" style="margin-top:15px"><button class="primary" id="saveSaleDebt" style="margin-top:0;background:linear-gradient(120deg,#8a4b08,#d98a1c)">① ບັນທຶກຕິດໜີ້</button><button class="primary" id="saveSale" style="margin-top:0">② ບັນທຶກເງິນປົກກະຕິ</button></div>
@@ -137,11 +138,13 @@ footer{text-align:center;color:#8b9991;font-size:11px;padding:12px 0 28px}
   <input id="medicineEditId" type="hidden">
   <label>ບາໂຄດ</label><div class="grid" style="grid-template-columns:1fr auto"><input id="medicineBarcode" placeholder="ສະແກນ ຫຼື ພິມລະຫັດບາໂຄດ" inputmode="numeric" autocomplete="off"><button class="secondary" id="camForm" type="button" aria-label="ສະແກນ">📷</button></div>
   <label>ຊື່ຢາ / ຊື່ສິນຄ້າ</label><input id="medicineName" placeholder="ຊື່ຢາຕາມກ່ອງ" autocomplete="off">
-  <label>ຊື່ສານສຳຄັນ</label><input id="medicineIngredient" placeholder="ຕົວຢ່າງ Paracetamol" autocomplete="off">
-  <div class="grid"><div><label>ຄວາມແຮງ</label><input id="medicineStrength" placeholder="ຕົວຢ່າງ 500 mg" autocomplete="off"></div><div><label>ຮູບແບບຢາ</label><input id="medicineForm" placeholder="ເມັດ / ນ້ຳ / ຄີມ" autocomplete="off"></div></div>
-  <label>ຂໍ້ມູນສັບພະຄຸນ / ການໃຊ້</label><textarea id="medicineUse" rows="2" placeholder="ບັນທຶກຕາມເອກະສານ ຫຼື ສະຫຼາກຢາ"></textarea>
-  <label>ຂໍ້ຄວນລະວັງ</label><textarea id="medicineCaution" rows="2" placeholder="ຂໍ້ຫ້າມ / ຄຳເຕືອນຈາກສະຫຼາກຢາ"></textarea>
-  <label>ຜູ້ຜະລິດ</label><input id="medicineMaker" placeholder="ຊື່ບໍລິສັດ" autocomplete="off">
+  <h3 style="margin-top:16px">ລາຄາ (ບໍ່ໃສ່ກໍໄດ້ · ປ່ຽນຫົວໜ່ວຍເອງໄດ້)</h3>
+  <div class="grid">
+   <div class="metric" style="padding:11px"><small style="font-weight:700">1. ລາຄາຂາຍຍ່ອຍ</small><label style="margin:8px 0 4px">ຫົວໜ່ວຍ</label><input id="unit1" list="ul1" value="ເມັດ" autocomplete="off" style="padding:10px"><datalist id="ul1"><option value="ເມັດ"><option value="ແຄບຊູນ"><option value="ຊອງ"><option value="ຂວດ"><option value="ຫຼອດ"><option value="ອັນ"></datalist><label style="margin:8px 0 4px">ລາຄາ (ກີບ)</label><input id="price1" class="m" inputmode="numeric" placeholder="0" autocomplete="off" style="padding:10px"></div>
+   <div class="metric" style="padding:11px"><small style="font-weight:700">2. ລາຄາຂາຍຍ່ອຍເປັນ</small><label style="margin:8px 0 4px">ຫົວໜ່ວຍ</label><input id="unit2" list="ul2" value="ແຜງ" autocomplete="off" style="padding:10px"><datalist id="ul2"><option value="ແຜງ"><option value="ແຜ່ນ"><option value="ກັບ"><option value="ກ່ອງ"><option value="ຂວດ"></datalist><label style="margin:8px 0 4px">ລາຄາ (ກີບ)</label><input id="price2" class="m" inputmode="numeric" placeholder="0" autocomplete="off" style="padding:10px"></div>
+   <div class="metric" style="padding:11px"><small style="font-weight:700">3. ລາຄາຂາຍສົ່ງ</small><label style="margin:8px 0 4px">ຫົວໜ່ວຍ</label><input id="unit3" list="ul3" value="ກັບ" autocomplete="off" style="padding:10px"><datalist id="ul3"><option value="ກັບ"><option value="ແຜງ"><option value="ແຜ່ນ"><option value="ກ່ອງ"></datalist><label style="margin:8px 0 4px">ລາຄາ (ກີບ)</label><input id="price3" class="m" inputmode="numeric" placeholder="0" autocomplete="off" style="padding:10px"></div>
+   <div class="metric" style="padding:11px"><small style="font-weight:700">4. ລາຄາຂາຍສົ່ງ</small><label style="margin:8px 0 4px">ຫົວໜ່ວຍ</label><input id="unit4" list="ul4" value="ແພັກ" autocomplete="off" style="padding:10px"><datalist id="ul4"><option value="ແພັກ"><option value="ໂຫຼ"><option value="ແອບ"><option value="ລັງ"><option value="ກ່ອງ"></datalist><label style="margin:8px 0 4px">ລາຄາ (ກີບ)</label><input id="price4" class="m" inputmode="numeric" placeholder="0" autocomplete="off" style="padding:10px"></div>
+  </div>
   <button class="primary" id="saveMedicine" type="button">ບັນທຶກຂໍ້ມູນຢາ</button>
   <button class="secondary" id="clearMedicine" type="button" style="width:100%;margin-top:8px">ລ້າງແບບຟອມ</button>
  </div>
@@ -173,7 +176,7 @@ footer{text-align:center;color:#8b9991;font-size:11px;padding:12px 0 28px}
 <section id="history" class="tab hidden">
  <div class="panel"><h2>ປະຫວັດລາຍການ</h2><label>ກອງຕາມວັນທີ</label><input id="historyDate" type="date"><div id="historyList" style="margin-top:10px"></div><button class="secondary" id="exportCsv" style="width:100%;margin-top:12px">ສົ່ງອອກຂໍ້ມູນ CSV</button></div>
 </section>
-<footer id="ver">ລຸ້ນ 41</footer>
+<footer id="ver">ລຸ້ນ 43</footer>
 </main>
 <div class="bottom-dock" id="bottomDock">
   <button class="dock-item active" data-dock="sale"><span>＋</span><small>ຂາຍ</small></button>
@@ -215,15 +218,26 @@ const newId=col=>db.collection(col).doc().id;
 function add(type,date,category,amount,note){
  if(!date||!(amount>0))return say('ກະລຸນາໃສ່ວັນທີ ແລະ ຈຳນວນເງິນໃຫ້ຖືກຕ້ອງ',true);
  put('ledger',newId('ledger'),{type,date,category,amount,note:note||'',at:Date.now()});return true}
-function simpleSave(btn,type,dEl,cEl,aEl,nEl,okMsg){btn.onclick=()=>{if(add(type,$(dEl).value,$(cEl).value,nv($(aEl)),$(nEl).value.trim())){$(aEl).value='';$(nEl).value='';say(okMsg+' ✓');$(aEl).focus()}}}
-simpleSave($('saveSale'),'sale','saleDate','saleCat','saleAmount','saleNote','ບັນທຶກການຂາຍແລ້ວ');
+function simpleSave(btn,type,dEl,cEl,aEl,nEl,okMsg){btn.onclick=()=>{if(add(type,$(dEl).value,$(cEl).value,nv($(aEl)),$(nEl).value.trim())){$(aEl).value='';$(nEl).value='';say(okMsg+' ✓')}}}
 simpleSave($('savePurchase'),'purchase','purchaseDate','purchaseCat','purchaseAmount','purchaseNote','ບັນທຶກການຊື້ແລ້ວ');
 simpleSave($('saveExpense'),'expense','expenseDate','expenseCat','expenseAmount','expenseNote','ບັນທຶກລາຍຈ່າຍແລ້ວ');
-$('saveSaleDebt').onclick=()=>{const customer=$('saleCustomer').value.trim(),amount=nv($('saleAmount'));
- if(!customer)return say('ໃສ່ຊື່ລູກຄ້າທີ່ຕິດໜີ້ກ່ອນ',true);if(!(amount>0))return say('ໃສ່ຈຳນວນເງິນ',true);
+let pend=[];
+function drawPend(){const box=$('pend');box.hidden=!pend.length;if(!pend.length)return;
+ box.innerHTML=pend.map((x,i)=>`<div class="item" style="padding:7px 0"><span>${esc(x.cat)}${x.note?' · '+esc(x.note):''}</span><span class="money">${fmt(x.amount)}<button type="button" class="del" data-pd="${i}" aria-label="ເອົາອອກ">✕</button></span></div>`).join('')+`<div class="item" style="padding:7px 0;font-weight:800"><span>ລວມ ${pend.length} ລາຍການ</span><span class="money">${fmt(pend.reduce((a,x)=>a+x.amount,0))}</span></div>`}
+function addPend(){const amt=nv($('saleAmount'));if(!(amt>0)){say('ໃສ່ຈຳນວນເງິນກ່ອນ',true);return false}
+ pend.push({cat:$('saleCat').value,amount:amt,note:$('saleNote').value.trim()});$('saleAmount').value='';$('saleNote').value='';drawPend();return true}
+$('addSale').onclick=()=>{if(addPend())$('saleAmount').focus()};
+$('saleAmount').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(addPend())$('saleAmount').focus()}});
+$('pend').onclick=e=>{const b=e.target.closest('[data-pd]');if(b){pend.splice(Number(b.dataset.pd),1);drawPend()}};
+const takeAll=()=>{if(nv($('saleAmount'))>0)addPend();return pend.slice()};
+$('saveSale').onclick=()=>{const l=takeAll();if(!l.length)return say('ໃສ່ຈຳນວນເງິນກ່ອນ',true);const d=$('saleDate').value;if(!d)return say('ເລືອກວັນທີ',true);
+ l.forEach(x=>put('ledger',newId('ledger'),{type:'sale',date:d,category:x.cat,amount:x.amount,note:x.note,at:Date.now()}));
+ pend=[];drawPend();$('saleAmount').blur();say('ບັນທຶກການຂາຍ '+l.length+' ລາຍການແລ້ວ ✓')};
+$('saveSaleDebt').onclick=()=>{const customer=$('saleCustomer').value.trim();
+ if(!customer)return say('ໃສ່ຊື່ລູກຄ້າທີ່ຕິດໜີ້ກ່ອນ',true);const l=takeAll();if(!l.length)return say('ໃສ່ຈຳນວນເງິນ',true);
  const old=debts.find(x=>x.customer===customer&&x.phone);
- put('credits',newId('credits'),{date:$('saleDate').value||today(),customer,phone:old?old.phone:'',amount,note:[$('saleCat').value,$('saleNote').value.trim()].filter(Boolean).join(': '),at:Date.now()});
- $('saleAmount').value='';$('saleNote').value='';$('saleCustomer').value='';say('ບັນທຶກຕິດໜີ້ '+customer+' ແລ້ວ ✓')};
+ put('credits',newId('credits'),{date:$('saleDate').value||today(),customer,phone:old?old.phone:'',amount:l.reduce((a,x)=>a+x.amount,0),note:l.map(x=>x.cat+(x.note?' '+x.note:'')+(l.length>1?' '+x.amount.toLocaleString('en-US'):'')).join(', '),at:Date.now()});
+ pend=[];drawPend();$('saleCustomer').value='';$('saleAmount').blur();say('ບັນທຶກຕິດໜີ້ '+customer+' ແລ້ວ ✓')};
 document.querySelectorAll('[data-amount]').forEach(b=>b.onclick=()=>{$('saleAmount').value=String(nv($('saleAmount'))+Number(b.dataset.amount));fmtInput($('saleAmount'))});
 /* debts */
 $('saveDebt').onclick=()=>{const customer=$('debtCustomer').value.trim(),amount=nv($('debtAmount'));
@@ -245,26 +259,28 @@ function showTab(t){document.querySelectorAll('nav button').forEach(x=>x.classLi
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 document.querySelectorAll('[data-dock]').forEach(b=>b.onclick=()=>showTab(b.dataset.dock));
 /* medicines */
-const MF={medicineEditId:'id',medicineBarcode:'barcode',medicineName:'name',medicineIngredient:'ingredient',medicineStrength:'strength',medicineForm:'form',medicineUse:'use',medicineCaution:'caution',medicineMaker:'maker'};
-const clearMed=()=>Object.keys(MF).forEach(id=>$(id).value='');
-function showMed(m){$('medicineResult').innerHTML=m?`<div class="metric"><span class="pill">ພົບຂໍ້ມູນໃນຮ້ານ</span><h3 style="margin:9px 0 4px">${esc(m.name)}</h3><p class="note">ບາໂຄດ: ${esc(m.barcode||'-')}<br>ສານສຳຄັນ: ${esc(m.ingredient||'-')}<br>ຄວາມແຮງ: ${esc(m.strength||'-')} · ຮູບແບບ: ${esc(m.form||'-')}<br>ສັບພະຄຸນ/ການໃຊ້: ${esc(m.use||'-')}<br>ຂໍ້ຄວນລະວັງ: ${esc(m.caution||'-')}<br>ຜູ້ຜະລິດ: ${esc(m.maker||'-')}</p><button class="secondary" data-medit="${esc(m.id)}">ແກ້ໄຂຂໍ້ມູນ</button></div>`:'<p class="note">ບໍ່ພົບບາໂຄດນີ້ໃນຖານຂໍ້ມູນຮ້ານ. ກະລຸນາເພີ່ມຂໍ້ມູນຢາເອງ ແລະ ກວດສອບຈາກສະຫຼາກຢາ.</p>'}
+const MF={medicineEditId:'id',medicineBarcode:'barcode',medicineName:'name'};
+const UDEF={1:'ເມັດ',2:'ແຜງ',3:'ກັບ',4:'ແພັກ'};
+const clearMed=()=>{Object.keys(MF).forEach(id=>$(id).value='');for(let i=1;i<=4;i++){$('unit'+i).value=UDEF[i];$('price'+i).value=''}};
+const priceLine=m=>[1,2,3,4].filter(i=>m['price'+i]>0).map(i=>(i>2?'ສົ່ງ ':'')+(m['unit'+i]||UDEF[i])+' '+Number(m['price'+i]).toLocaleString('en-US')).join(' · ');
+function showMed(m){$('medicineResult').innerHTML=m?`<div class="metric"><span class="pill">ພົບຂໍ້ມູນໃນຮ້ານ</span><h3 style="margin:9px 0 4px">${esc(m.name)}</h3><p class="note">ບາໂຄດ: ${esc(m.barcode||'-')}</p>${[1,2,3,4].filter(i=>m['price'+i]>0).map(i=>`<div class="item" style="padding:8px 0"><span>${i>2?'ຂາຍສົ່ງ':'ຂາຍຍ່ອຍ'} ຕໍ່ ${esc(m['unit'+i]||UDEF[i])}</span><span class="money">${fmt(m['price'+i])}</span></div>`).join('')||'<p class="note">ຍັງບໍ່ໄດ້ໃສ່ລາຄາ</p>'}<button class="secondary" data-medit="${esc(m.id)}">ແກ້ໄຂຂໍ້ມູນ</button></div>`:'<p class="note">ບໍ່ພົບບາໂຄດນີ້ໃນຖານຂໍ້ມູນຮ້ານ. ກະລຸນາເພີ່ມຂໍ້ມູນຢາເອງ ແລະ ກວດສອບຈາກສະຫຼາກຢາ.</p>'}
 function lookupMed(){const code=$('medicineLookup').value.trim();if(!code)return say('ກະລຸນາປ້ອນບາໂຄດ',true);const m=meds.find(x=>x.barcode===code);showMed(m);if(!m){$('medicineBarcode').value=code;$('medicineName').focus()}}
-function editMed(id){const m=meds.find(x=>x.id===id);if(!m)return;Object.entries(MF).forEach(([a,b])=>$(a).value=m[b]||'');$('medForm').scrollIntoView({behavior:'smooth',block:'start'})}
+function editMed(id){const m=meds.find(x=>x.id===id);if(!m)return;Object.entries(MF).forEach(([a,b])=>$(a).value=m[b]||'');for(let i=1;i<=4;i++){$('unit'+i).value=m['unit'+i]||UDEF[i];$('price'+i).value=m['price'+i]>0?String(m['price'+i]):'';fmtInput($('price'+i))}$('medForm').scrollIntoView({behavior:'smooth',block:'start'})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-medit]');if(b)editMed(b.dataset.medit)});
 $('lookupMedicine').onclick=lookupMed;$('medicineLookup').addEventListener('keydown',e=>{if(e.key==='Enter')lookupMed()});
 $('saveMedicine').onclick=()=>{const name=$('medicineName').value.trim(),barcode=$('medicineBarcode').value.trim();if(!name)return say('ກະລຸນາໃສ່ຊື່ຢາ',true);
  const id=$('medicineEditId').value||newId('meds');
  if(barcode&&meds.some(x=>x.barcode===barcode&&x.id!==id)&&!confirm('ມີບາໂຄດນີ້ແລ້ວ. ຕ້ອງການບັນທຶກອີກລາຍການບໍ?'))return;
- const d={barcode,name,ingredient:$('medicineIngredient').value.trim(),strength:$('medicineStrength').value.trim(),form:$('medicineForm').value.trim(),use:$('medicineUse').value.trim(),caution:$('medicineCaution').value.trim(),maker:$('medicineMaker').value.trim(),at:Date.now()};
+ const d={barcode,name,at:Date.now()};for(let i=1;i<=4;i++){d['unit'+i]=$('unit'+i).value.trim()||UDEF[i];d['price'+i]=nv($('price'+i))}
  put('meds',id,d);clearMed();say('ບັນທຶກຂໍ້ມູນຢາແລ້ວ ✓')};
 $('clearMedicine').onclick=clearMed;$('medicineSearch').oninput=renderMeds;
 function renderMeds(){const q=$('medicineSearch').value.trim().toLowerCase();
- const list=meds.filter(m=>!q||[m.name,m.barcode,m.ingredient,m.maker].some(v=>(v||'').toLowerCase().includes(q))).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).slice(0,100);
- $('medicineList').innerHTML=list.length?list.map(m=>`<div class="item"><div><b>${esc(m.name)}</b><small>${m.barcode?'ບາໂຄດ: '+esc(m.barcode):'ບໍ່ມີບາໂຄດ'}${m.strength||m.form?' · '+esc(m.strength||m.form):''}</small></div><div style="white-space:nowrap"><button class="secondary" data-medit="${esc(m.id)}">ແກ້ໄຂ</button><button class="del" data-mdel="${esc(m.id)}">ລຶບ</button></div></div>`).join('')+(meds.length>100?'<p class="note">ສະແດງ 100 ລາຍການ. ໃຊ້ຊ່ອງຄົ້ນຫາເພື່ອຫາເພີ່ມ.</p>':''):'<p class="note">ຍັງບໍ່ມີຂໍ້ມູນຢາ. ເພີ່ມຢາໃໝ່ໄດ້ຈາກແບບຟອມຂ້າງເທິງ.</p>';
+ const list=meds.filter(m=>!q||[m.name,m.barcode].some(v=>(v||'').toLowerCase().includes(q))).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).slice(0,100);
+ $('medicineList').innerHTML=list.length?list.map(m=>`<div class="item"><div><b>${esc(m.name)}</b><small>${m.barcode?'ບາໂຄດ: '+esc(m.barcode):'ບໍ່ມີບາໂຄດ'}${priceLine(m)?' · '+esc(priceLine(m)):''}</small></div><div style="white-space:nowrap"><button class="secondary" data-medit="${esc(m.id)}">ແກ້ໄຂ</button><button class="del" data-mdel="${esc(m.id)}">ລຶບ</button></div></div>`).join('')+(meds.length>100?'<p class="note">ສະແດງ 100 ລາຍການ. ໃຊ້ຊ່ອງຄົ້ນຫາເພື່ອຫາເພີ່ມ.</p>':''):'<p class="note">ຍັງບໍ່ມີຂໍ້ມູນຢາ. ເພີ່ມຢາໃໝ່ໄດ້ຈາກແບບຟອມຂ້າງເທິງ.</p>';
  $('importOld').hidden=!(meds.length===0&&!lsGet('old-imported'))}
 $('medicineList').addEventListener('click',e=>{const b=e.target.closest('[data-mdel]');if(b&&confirm('ຢືນຢັນລຶບຂໍ້ມູນຢານີ້?'))del('meds',b.dataset.mdel)});
 $('importOld').onclick=async()=>{try{const sn=await db.collection('products').get();let n=0;const bt=db.batch();
- sn.docs.forEach(d=>{const p=d.data();if(!p.name)return;bt.set(db.collection('meds').doc('old-'+d.id),{barcode:p.barcode||'',name:p.name,ingredient:'',strength:'',form:'',use:'',caution:'',maker:'',at:Date.now()});n++});
+ sn.docs.forEach(d=>{const p=d.data();if(!p.name)return;bt.set(db.collection('meds').doc('old-'+d.id),{barcode:p.barcode||'',name:p.name,unit1:'ເມັດ',price1:0,unit2:'ແຜງ',price2:0,unit3:'ກັບ',price3:0,unit4:'ແພັກ',price4:Number(p.packPrice)>0?Number(p.packPrice):0,at:Date.now()});n++});
  if(!n)return say('ບໍ່ພົບຢາໃນລະບົບເກົ່າ',true);await bt.commit();try{localStorage.setItem('old-imported','1')}catch(e){}say('ດຶງຂໍ້ມູນແລ້ວ '+n+' ລາຍການ ✓')}catch(e){say('ດຶງບໍ່ໄດ້: '+(e.code||''),true)}};
 /* camera (barcode) */
 let cam=null,camBusy=false,lastCode='',lastSeen=0,lastAccept=0,seen={},acc={},actx=null;
@@ -348,7 +364,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if
  const p=e.target.closest('[data-pdel]');if(p&&confirm('ລຶບການຈ່າຍຄືນນີ້?'))del('repays',p.dataset.pdel)});
 $('reportMonth').onchange=render;$('historyDate').onchange=render;
 $('exportCsv').onclick=()=>{
- const rows=[['date','type','category_or_customer','amount_kip','note'],...records.map(x=>[x.date,x.type,x.category,x.amount,x.note]),...debts.map(x=>[x.date,'credit_debt',x.customer,x.amount,x.note]),...repays.map(x=>{const c=debts.find(y=>y.id===x.debtId);return [x.date,'debt_repayment',c?c.customer:'',x.amount,x.note]}),...meds.map(x=>['','medicine',x.name,x.barcode,[x.ingredient,x.strength,x.form,x.use,x.caution,x.maker].join(' | ')])];
+ const rows=[['date','type','category_or_customer','amount_kip','note'],...records.map(x=>[x.date,x.type,x.category,x.amount,x.note]),...debts.map(x=>[x.date,'credit_debt',x.customer,x.amount,x.note]),...repays.map(x=>{const c=debts.find(y=>y.id===x.debtId);return [x.date,'debt_repayment',c?c.customer:'',x.amount,x.note]}),...meds.map(x=>['','medicine',x.name,x.barcode,priceLine(x)])];
  const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=url;a.download='pharmacy-ledger.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 /* data from Firebase */
