@@ -93,9 +93,8 @@ footer{text-align:center;color:#8b9991;font-size:11px;padding:12px 0 28px}
   <h2>ບັນທຶກການຂາຍ</h2><p class="sub">ໃສ່ແຕ່ຍອດເງິນທີ່ໄດ້ຮັບ</p>
   <label>ວັນທີ</label><input id="saleDate" type="date">
   <label>ປະເພດລາຍຮັບ</label><select id="saleCat"><option value="ຂາຍຢາ">ຂາຍຢາ</option><option value="ນ້ຳຫົວເສືອ">ນ້ຳຫົວເສືອ</option><option value="ນ້ຳດາວ">ນ້ຳດາວ</option><option value="ນ້ຳ Amazing">ນ້ຳ Amazing</option></select>
-  <label>ຈຳນວນເງິນ (ກີບ)</label><div class="grid" style="grid-template-columns:1fr auto"><input id="saleAmount" class="m" inputmode="numeric" enterkeyhint="done" placeholder="ຕົວຢ່າງ 50,000" autocomplete="off"><button type="button" class="secondary" id="addSale" style="background:#e9f7ee;color:#0b6a3a;font-weight:800;padding:0 16px">＋ ເພີ່ມ</button></div>
+  <label>ຈຳນວນເງິນ (ກີບ)</label><input id="saleAmount" class="m" inputmode="numeric" enterkeyhint="done" placeholder="ຕົວຢ່າງ 50,000 ແລ້ວກົດ Done ເທິງແປ້ນພິມເພື່ອບັນທຶກ" autocomplete="off">
   <div class="amounts"><button type="button" data-amount="5000">5,000</button><button type="button" data-amount="10000">10,000</button><button type="button" data-amount="20000">20,000</button><button type="button" data-amount="50000">50,000</button><button type="button" data-amount="100000">100,000</button></div>
-  <div id="pend" hidden style="margin-top:12px;border:1px dashed #9cc9aa;border-radius:14px;padding:8px 12px;background:#f7fcf8"></div>
   <label>ໝາຍເຫດ (ຖ້າມີ)</label><input id="saleNote" placeholder="ບໍ່ຈຳເປັນ" autocomplete="off">
   <label>ຊື່ລູກຄ້າ (ໃສ່ສະເພາະຕອນຕິດໜີ້)</label><input id="saleCustomer" list="custlist" placeholder="ຊື່ລູກຄ້າທີ່ຕິດໜີ້" autocomplete="off"><datalist id="custlist"></datalist>
   <div class="grid" style="margin-top:15px"><button class="primary" id="saveSaleDebt" style="margin-top:0;background:linear-gradient(120deg,#8a4b08,#d98a1c)">① ບັນທຶກຕິດໜີ້</button><button class="primary" id="saveSale" style="margin-top:0">② ບັນທຶກເງິນປົກກະຕິ</button></div>
@@ -176,7 +175,7 @@ footer{text-align:center;color:#8b9991;font-size:11px;padding:12px 0 28px}
 <section id="history" class="tab hidden">
  <div class="panel"><h2>ປະຫວັດລາຍການ</h2><label>ກອງຕາມວັນທີ</label><input id="historyDate" type="date"><div id="historyList" style="margin-top:10px"></div><button class="secondary" id="exportCsv" style="width:100%;margin-top:12px">ສົ່ງອອກຂໍ້ມູນ CSV</button></div>
 </section>
-<footer id="ver">ລຸ້ນ 43</footer>
+<footer id="ver">ລຸ້ນ 44</footer>
 </main>
 <div class="bottom-dock" id="bottomDock">
   <button class="dock-item active" data-dock="sale"><span>＋</span><small>ຂາຍ</small></button>
@@ -221,23 +220,17 @@ function add(type,date,category,amount,note){
 function simpleSave(btn,type,dEl,cEl,aEl,nEl,okMsg){btn.onclick=()=>{if(add(type,$(dEl).value,$(cEl).value,nv($(aEl)),$(nEl).value.trim())){$(aEl).value='';$(nEl).value='';say(okMsg+' ✓')}}}
 simpleSave($('savePurchase'),'purchase','purchaseDate','purchaseCat','purchaseAmount','purchaseNote','ບັນທຶກການຊື້ແລ້ວ');
 simpleSave($('saveExpense'),'expense','expenseDate','expenseCat','expenseAmount','expenseNote','ບັນທຶກລາຍຈ່າຍແລ້ວ');
-let pend=[];
-function drawPend(){const box=$('pend');box.hidden=!pend.length;if(!pend.length)return;
- box.innerHTML=pend.map((x,i)=>`<div class="item" style="padding:7px 0"><span>${esc(x.cat)}${x.note?' · '+esc(x.note):''}</span><span class="money">${fmt(x.amount)}<button type="button" class="del" data-pd="${i}" aria-label="ເອົາອອກ">✕</button></span></div>`).join('')+`<div class="item" style="padding:7px 0;font-weight:800"><span>ລວມ ${pend.length} ລາຍການ</span><span class="money">${fmt(pend.reduce((a,x)=>a+x.amount,0))}</span></div>`}
-function addPend(){const amt=nv($('saleAmount'));if(!(amt>0)){say('ໃສ່ຈຳນວນເງິນກ່ອນ',true);return false}
- pend.push({cat:$('saleCat').value,amount:amt,note:$('saleNote').value.trim()});$('saleAmount').value='';$('saleNote').value='';drawPend();return true}
-$('addSale').onclick=()=>{if(addPend())$('saleAmount').focus()};
-$('saleAmount').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(addPend())$('saleAmount').focus()}});
-$('pend').onclick=e=>{const b=e.target.closest('[data-pd]');if(b){pend.splice(Number(b.dataset.pd),1);drawPend()}};
-const takeAll=()=>{if(nv($('saleAmount'))>0)addPend();return pend.slice()};
-$('saveSale').onclick=()=>{const l=takeAll();if(!l.length)return say('ໃສ່ຈຳນວນເງິນກ່ອນ',true);const d=$('saleDate').value;if(!d)return say('ເລືອກວັນທີ',true);
- l.forEach(x=>put('ledger',newId('ledger'),{type:'sale',date:d,category:x.cat,amount:x.amount,note:x.note,at:Date.now()}));
- pend=[];drawPend();$('saleAmount').blur();say('ບັນທຶກການຂາຍ '+l.length+' ລາຍການແລ້ວ ✓')};
+function saveNormal(keep){const amt=nv($('saleAmount')),d=$('saleDate').value;if(!(amt>0))return say('ໃສ່ຈຳນວນເງິນກ່ອນ',true);if(!d)return say('ເລືອກວັນທີ',true);
+ put('ledger',newId('ledger'),{type:'sale',date:d,category:$('saleCat').value,amount:amt,note:$('saleNote').value.trim(),at:Date.now()});
+ $('saleAmount').value='';$('saleNote').value='';say('ບັນທຶກແລ້ວ '+fmt(amt)+' ✓');if(!keep)$('saleAmount').blur()}
+$('saveSale').onclick=()=>saveNormal(false);
+/* the keyboard's Done/Enter key saves and stays ready for the next amount */
+$('saleAmount').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveNormal(true)}});
 $('saveSaleDebt').onclick=()=>{const customer=$('saleCustomer').value.trim();
- if(!customer)return say('ໃສ່ຊື່ລູກຄ້າທີ່ຕິດໜີ້ກ່ອນ',true);const l=takeAll();if(!l.length)return say('ໃສ່ຈຳນວນເງິນ',true);
+ if(!customer)return say('ໃສ່ຊື່ລູກຄ້າທີ່ຕິດໜີ້ກ່ອນ',true);const amt=nv($('saleAmount'));if(!(amt>0))return say('ໃສ່ຈຳນວນເງິນ',true);const l=[{cat:$('saleCat').value,amount:amt,note:$('saleNote').value.trim()}];
  const old=debts.find(x=>x.customer===customer&&x.phone);
  put('credits',newId('credits'),{date:$('saleDate').value||today(),customer,phone:old?old.phone:'',amount:l.reduce((a,x)=>a+x.amount,0),note:l.map(x=>x.cat+(x.note?' '+x.note:'')+(l.length>1?' '+x.amount.toLocaleString('en-US'):'')).join(', '),at:Date.now()});
- pend=[];drawPend();$('saleCustomer').value='';$('saleAmount').blur();say('ບັນທຶກຕິດໜີ້ '+customer+' ແລ້ວ ✓')};
+ $('saleAmount').value='';$('saleNote').value='';$('saleCustomer').value='';$('saleAmount').blur();say('ບັນທຶກຕິດໜີ້ '+customer+' ແລ້ວ ✓')};
 document.querySelectorAll('[data-amount]').forEach(b=>b.onclick=()=>{$('saleAmount').value=String(nv($('saleAmount'))+Number(b.dataset.amount));fmtInput($('saleAmount'))});
 /* debts */
 $('saveDebt').onclick=()=>{const customer=$('debtCustomer').value.trim(),amount=nv($('debtAmount'));
