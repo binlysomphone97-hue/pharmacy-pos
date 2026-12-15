@@ -55,6 +55,15 @@ input:focus,select:focus,textarea:focus{border-color:#15945a;box-shadow:0 0 0 3p
 #msg:empty{display:none}#msg.bad{background:#a83a3a;color:#fff}
 #state{max-width:820px;margin:14px auto 0;padding:0 14px}
 footer{text-align:center;color:#8b9991;font-size:11px;padding:12px 0 28px}
+.savebar{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));z-index:9;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 14px;background:#ffffffee;border-top:1px solid var(--line);backdrop-filter:blur(10px);max-width:820px;margin:auto}
+.savebar .primary{margin-top:0;padding:13px 8px;font-size:15px}
+body.kb .bottom-dock{display:none}body.kb .savebar{bottom:0}
+#saleAmount{font-size:26px;font-weight:800;padding:17px 14px;letter-spacing:.5px}#saleAmount::placeholder{font-size:14px;font-weight:400;letter-spacing:0}
+body.hide-save .savebar{display:none}
+#sale{padding-bottom:70px}
+.modal{position:fixed;inset:0;z-index:70;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.metric[data-det]{cursor:pointer}.item[data-det]{cursor:pointer}.item[data-det]::after{content:"›";color:#9ab;font-size:20px;margin-left:6px}
 .bottom-dock{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-around;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#ffffffed;border-top:1px solid #e2ebe4;box-shadow:0 -6px 20px #163d2810;backdrop-filter:blur(12px)}
 .dock-item{flex:1;border:0;background:transparent;color:#738078;border-radius:12px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit}
 .dock-item span{font-size:20px;line-height:1.2;font-weight:800}.dock-item small{font-size:11px;font-weight:650}
@@ -93,12 +102,12 @@ footer{text-align:center;color:#8b9991;font-size:11px;padding:12px 0 28px}
   <h2>ບັນທຶກການຂາຍ</h2><p class="sub">ໃສ່ແຕ່ຍອດເງິນທີ່ໄດ້ຮັບ</p>
   <label>ວັນທີ</label><input id="saleDate" type="date">
   <label>ປະເພດລາຍຮັບ</label><select id="saleCat"><option value="ຂາຍຢາ">ຂາຍຢາ</option><option value="ນ້ຳຫົວເສືອ">ນ້ຳຫົວເສືອ</option><option value="ນ້ຳດາວ">ນ້ຳດາວ</option><option value="ນ້ຳ Amazing">ນ້ຳ Amazing</option></select>
-  <label>ຈຳນວນເງິນ (ກີບ)</label><input id="saleAmount" class="m" inputmode="numeric" enterkeyhint="done" placeholder="ຕົວຢ່າງ 50,000 ແລ້ວກົດ Done ເທິງແປ້ນພິມເພື່ອບັນທຶກ" autocomplete="off">
+  <label>ຈຳນວນເງິນ (ກີບ)</label><input id="saleAmount" class="m" inputmode="numeric" enterkeyhint="done" placeholder="ໃສ່ຍອດ ແລ້ວກົດ Done" autocomplete="off">
   <div class="amounts"><button type="button" data-amount="5000">5,000</button><button type="button" data-amount="10000">10,000</button><button type="button" data-amount="20000">20,000</button><button type="button" data-amount="50000">50,000</button><button type="button" data-amount="100000">100,000</button></div>
   <label>ໝາຍເຫດ (ຖ້າມີ)</label><input id="saleNote" placeholder="ບໍ່ຈຳເປັນ" autocomplete="off">
   <label>ຊື່ລູກຄ້າ (ໃສ່ສະເພາະຕອນຕິດໜີ້)</label><input id="saleCustomer" list="custlist" placeholder="ຊື່ລູກຄ້າທີ່ຕິດໜີ້" autocomplete="off"><datalist id="custlist"></datalist>
-  <div class="grid" style="margin-top:15px"><button class="primary" id="saveSaleDebt" style="margin-top:0;background:linear-gradient(120deg,#8a4b08,#d98a1c)">① ບັນທຶກຕິດໜີ້</button><button class="primary" id="saveSale" style="margin-top:0">② ບັນທຶກເງິນປົກກະຕິ</button></div>
  </div>
+ <div class="savebar" id="savebar"><button class="primary" id="saveSaleDebt" style="background:linear-gradient(120deg,#8a4b08,#d98a1c)">① ບັນທຶກຕິດໜີ້</button><button class="primary" id="saveSale">② ບັນທຶກເງິນປົກກະຕິ</button></div>
  <div class="panel"><h2>ຍອດຂາຍມື້ນີ້</h2><div class="cards" id="todaySales"></div><div id="todayList" style="margin-top:8px"></div></div>
 </section>
 
@@ -169,13 +178,13 @@ footer{text-align:center;color:#8b9991;font-size:11px;padding:12px 0 28px}
 </section>
 
 <section id="report" class="tab hidden">
- <div class="panel"><h2>ລາຍງານ</h2><label>ເລືອກເດືອນ</label><input id="reportMonth" type="month"><div class="cards" id="reportCards" style="margin-top:12px"></div><div id="reportBreakdown" style="margin-top:14px"></div><p class="note">ຍອດຄົງເຫຼືອ = ລາຍຮັບ − ຊື້ເຂົ້າ − ລາຍຈ່າຍ. ບໍ່ລວມຍອດຕິດໜີ້. ການຈ່າຍໜີ້ຄືນສະແດງແຍກຕ່າງຫາກ. ບໍ່ແມ່ນກຳໄລທາງບັນຊີທີ່ຄິດຕົ້ນທຶນສິນຄ້າແຕ່ລະລາຍການ.</p></div>
+ <div class="panel"><h2>ລາຍງານ</h2><label>ເລືອກເດືອນ</label><input id="reportMonth" type="month"><div class="cards" id="reportCards" style="margin-top:12px"></div><div id="reportBreakdown" style="margin-top:14px"></div><div id="detail"></div><p class="note">ຍອດຄົງເຫຼືອ = ລາຍຮັບ − ຊື້ເຂົ້າ − ລາຍຈ່າຍ. ບໍ່ລວມຍອດຕິດໜີ້. ການຈ່າຍໜີ້ຄືນສະແດງແຍກຕ່າງຫາກ. ບໍ່ແມ່ນກຳໄລທາງບັນຊີທີ່ຄິດຕົ້ນທຶນສິນຄ້າແຕ່ລະລາຍການ.</p></div>
 </section>
 
 <section id="history" class="tab hidden">
  <div class="panel"><h2>ປະຫວັດລາຍການ</h2><label>ກອງຕາມວັນທີ</label><input id="historyDate" type="date"><div id="historyList" style="margin-top:10px"></div><button class="secondary" id="exportCsv" style="width:100%;margin-top:12px">ສົ່ງອອກຂໍ້ມູນ CSV</button></div>
 </section>
-<footer id="ver">ລຸ້ນ 44</footer>
+<footer id="ver">ລຸ້ນ 45</footer>
 </main>
 <div class="bottom-dock" id="bottomDock">
   <button class="dock-item active" data-dock="sale"><span>＋</span><small>ຂາຍ</small></button>
@@ -245,7 +254,7 @@ $('saveRepay').onclick=()=>{const id=$('repayCustomer').value,amount=nv($('repay
 const paidForDebt=id=>repays.filter(x=>x.debtId===id).reduce((a,x)=>a+x.amount,0);
 const balanceForDebt=id=>{const d=debts.find(x=>x.id===id);return d?Math.max(0,d.amount-paidForDebt(id)):0};
 /* tabs */
-function showTab(t){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));
+function showTab(t){document.body.classList.toggle('hide-save',t!=='sale');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==t));
  document.querySelectorAll('.dock-item').forEach(x=>x.classList.toggle('active',x.dataset.dock===t));
  if(t!=='medicines')stopCam();const nb=document.querySelector('nav button.active');if(nb)$('nav').scrollTo({left:nb.offsetLeft-12,behavior:'smooth'});window.scrollTo(0,0);render()}
@@ -319,7 +328,7 @@ $('startScan').onclick=()=>startCam(code=>{stopCam();$('medicineLookup').value=c
 $('camForm').onclick=()=>startCam(code=>{stopCam();$('medicineBarcode').value=code;const m=meds.find(x=>x.barcode===code);if(m){say('ມີບາໂຄດນີ້ແລ້ວ: '+m.name);editMed(m.id)}else{$('medicineName').focus()}});
 /* rendering */
 const sumOf=(l,t)=>l.filter(x=>x.type===t).reduce((a,x)=>a+x.amount,0);
-const metric=(l,v)=>`<div class="metric"><small>${esc(l)}</small><strong>${fmt(v)}</strong></div>`;
+const metric=(l,v,det)=>`<div class="metric"${det?` data-det="${esc(det)}"`:''}><small>${esc(l)}${det?' ›':''}</small><strong>${fmt(v)}</strong></div>`;
 const SALECATS=['ຂາຍຢາ','ນ້ຳຫົວເສືອ','ນ້ຳດາວ','ນ້ຳ Amazing'];
 const NAMES={sale:'ຂາຍ',purchase:'ຊື້ເຂົ້າ',expense:'ລາຍຈ່າຍ'};
 const rowHtml=x=>`<div class="item"><div><b>${esc(x.category)}</b><small>${NAMES[x.type]} · ${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="del" data-rdel="${esc(x.id)}" aria-label="ລຶບ">✕</button></div></div>`;
@@ -346,16 +355,35 @@ function render(){
  const m=$('reportMonth').value||t.slice(0,7),r=records.filter(x=>x.date.startsWith(m));
  const income=sumOf(r,'sale'),buy=sumOf(r,'purchase'),out=sumOf(r,'expense');
  const given=debts.filter(x=>x.date.startsWith(m)).reduce((a,x)=>a+x.amount,0),back=repays.filter(x=>x.date.startsWith(m)).reduce((a,x)=>a+x.amount,0);
- $('reportCards').innerHTML=metric('ລາຍຮັບລວມ',income)+metric('ຊື້ສິນຄ້າເຂົ້າ',buy)+metric('ລາຍຈ່າຍ',out)+metric('ຂາຍຕິດໜີ້ໃໝ່',given)+metric('ເກັບໜີ້ຄືນ',back)+metric('ຄົງເຫຼືອຈາກຍອດຂາຍຮັບເງິນ',income-buy-out);
+ $('reportCards').innerHTML=metric('ລາຍຮັບລວມ',income,'sale|')+metric('ຊື້ສິນຄ້າເຂົ້າ',buy,'purchase|')+metric('ລາຍຈ່າຍ',out,'expense|')+metric('ຂາຍຕິດໜີ້ໃໝ່',given,'debt|')+metric('ເກັບໜີ້ຄືນ',back,'repay|')+metric('ຄົງເຫຼືອຈາກຍອດຂາຍຮັບເງິນ',income-buy-out);
  const by=(ty,cats)=>{const cs=[...new Set([...(cats||[]),...r.filter(x=>x.type===ty).map(x=>x.category)])];return cs.map(c=>[c,r.filter(x=>x.type===ty&&x.category===c).reduce((a,x)=>a+x.amount,0)]).filter(([c,v])=>v>0||(cats||[]).includes(c))};
- const blk=(title,rows)=>rows.length?`<h3>${title}</h3>`+rows.map(([c,v])=>`<div class="item"><span>${esc(c)}</span><span class="money">${fmt(v)}</span></div>`).join(''):'';
- $('reportBreakdown').innerHTML=blk('ລາຍຮັບແຍກຕາມປະເພດ',by('sale',SALECATS))+blk('ຊື້ເຂົ້າແຍກຕາມປະເພດ',by('purchase'))+blk('ລາຍຈ່າຍແຍກຕາມປະເພດ',by('expense'));
+ const blk=(title,rows,ty)=>rows.length?`<h3>${title}</h3>`+rows.map(([c,v])=>`<div class="item" data-det="${ty}|${esc(c)}"><span>${esc(c)}</span><span class="money">${fmt(v)}</span></div>`).join(''):'';
+ $('reportBreakdown').innerHTML=blk('ລາຍຮັບແຍກຕາມປະເພດ',by('sale',SALECATS),'sale')+blk('ຊື້ເຂົ້າແຍກຕາມປະເພດ',by('purchase'),'purchase')+blk('ລາຍຈ່າຍແຍກຕາມປະເພດ',by('expense'),'expense');
+ drawDetail(m,r);
  const d=$('historyDate').value||t,h=newest(records.filter(x=>x.date===d));
  const hd=debts.filter(x=>x.date===d),hr=repays.filter(x=>x.date===d);
  $('historyList').innerHTML=(h.map(rowHtml).join('')+hd.map(x=>`<div class="item"><div><b>${esc(x.customer)}</b><small>ຕິດໜີ້ · ${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}</div></div>`).join('')+hr.map(x=>{const c=debts.find(y=>y.id===x.debtId);return `<div class="item"><div><b>${esc(c?c.customer:'-')}</b><small>ຈ່າຍໜີ້ຄືນ · ${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="del" data-pdel="${esc(x.id)}" aria-label="ລຶບ">✕</button></div></div>`}).join(''))||'<p class="note">ບໍ່ມີລາຍການໃນວັນນີ້</p>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(b&&confirm('ຢືນຢັນລຶບລາຍການນີ້?'))del('ledger',b.dataset.rdel);
  const p=e.target.closest('[data-pdel]');if(p&&confirm('ລຶບການຈ່າຍຄືນນີ້?'))del('repays',p.dataset.pdel)});
-$('reportMonth').onchange=render;$('historyDate').onchange=render;
+let det=null;
+const TNAME={sale:'ລາຍຮັບ',purchase:'ຊື້ເຂົ້າ',expense:'ລາຍຈ່າຍ',debt:'ຂາຍຕິດໜີ້ໃໝ່',repay:'ເກັບໜີ້ຄືນ'};
+function drawDetail(m,r){const box=$('detail');if(!det){box.innerHTML='';return}
+ const [ty,cat]=det;let rows='';
+ if(ty==='debt')rows=debts.filter(x=>x.date.startsWith(m)).sort((a,b)=>a.date<b.date?1:-1).map(x=>`<div class="item"><div><b>${esc(x.customer)}</b><small>${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="del" data-ddel2="${esc(x.id)}">✕</button></div></div>`).join('');
+ else if(ty==='repay')rows=repays.filter(x=>x.date.startsWith(m)).sort((a,b)=>a.date<b.date?1:-1).map(x=>{const c=debts.find(y=>y.id===x.debtId);return `<div class="item"><div><b>${esc(c?c.customer:'-')}</b><small>${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="del" data-pdel="${esc(x.id)}">✕</button></div></div>`}).join('');
+ else rows=r.filter(x=>x.type===ty&&(!cat||x.category===cat)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0)).map(x=>`<div class="item"><div><b>${esc(x.category)}</b><small>${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="secondary" data-edit="${esc(x.id)}" style="padding:5px 9px;margin-left:6px">✎</button><button class="del" data-rdel="${esc(x.id)}">✕</button></div></div>`).join('');
+ box.innerHTML=`<div style="margin-top:14px;border-top:2px solid var(--line);padding-top:10px"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">ລາຍລະອຽດ: ${TNAME[ty]}${cat?' · '+esc(cat):''}</h3><button class="secondary" id="detClose">ປິດ</button></div>${rows||'<p class="note">ບໍ່ມີລາຍການ</p>'}<p class="note">ກົດ ✎ ເພື່ອແກ້ໄຂ, ✕ ເພື່ອລຶບ</p></div>`}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-det]');if(d){const [ty,cat]=d.dataset.det.split('|');det=[ty,cat];render();$('detail').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(e.target.id==='detClose'){det=null;render();return}
+ const x=e.target.closest('[data-ddel2]');if(x&&confirm('ລຶບລາຍການໜີ້ນີ້ (ລວມການຈ່າຍຄືນຂອງມັນ)?')){del('credits',x.dataset.ddel2);repays.filter(r=>r.debtId===x.dataset.ddel2).forEach(r=>del('repays',r.id));return}
+ const ed=e.target.closest('[data-edit]');if(ed)openEdit(ed.dataset.edit)});
+function openEdit(id){const x=records.find(r=>r.id===id);if(!x)return;
+ const src={sale:$('saleCat'),purchase:$('purchaseCat'),expense:$('expenseCat')}[x.type];const opts=[...src.options].map(o=>o.value);if(!opts.includes(x.category))opts.push(x.category);
+ const w=document.createElement('div');w.className='modal';w.innerHTML=`<div class="sheet"><h2>ແກ້ໄຂ${TNAME[x.type]}</h2><label>ວັນທີ</label><input id="e-date" type="date" value="${esc(x.date)}"><label>ປະເພດ</label><select id="e-cat">${opts.map(o=>`<option${o===x.category?' selected':''}>${esc(o)}</option>`).join('')}</select><label>ຈຳນວນເງິນ (ກີບ)</label><input id="e-amt" class="m" inputmode="numeric" value="${Number(x.amount).toLocaleString('en-US')}"><label>ໝາຍເຫດ</label><input id="e-note" value="${esc(x.note||'')}"><div class="grid" style="margin-top:14px"><button class="secondary" id="e-cancel" style="padding:13px">ຍົກເລີກ</button><button class="primary" id="e-save" style="margin-top:0">ບັນທຶກການແກ້ໄຂ</button></div></div>`;
+ document.body.appendChild(w);w.onclick=e=>{if(e.target===w)w.remove()};w.querySelector('#e-cancel').onclick=()=>w.remove();
+ w.querySelector('#e-save').onclick=()=>{const amt=nv(w.querySelector('#e-amt')),d=w.querySelector('#e-date').value;if(!(amt>0)||!d)return say('ກວດວັນທີ ແລະ ຈຳນວນເງິນ',true);
+  put('ledger',id,{type:x.type,date:d,category:w.querySelector('#e-cat').value,amount:amt,note:w.querySelector('#e-note').value.trim(),at:x.at||Date.now()});w.remove();say('ແກ້ໄຂແລ້ວ ✓')}}
+$('reportMonth').onchange=()=>{det=null;render()};$('historyDate').onchange=render;
 $('exportCsv').onclick=()=>{
  const rows=[['date','type','category_or_customer','amount_kip','note'],...records.map(x=>[x.date,x.type,x.category,x.amount,x.note]),...debts.map(x=>[x.date,'credit_debt',x.customer,x.amount,x.note]),...repays.map(x=>{const c=debts.find(y=>y.id===x.debtId);return [x.date,'debt_repayment',c?c.customer:'',x.amount,x.note]}),...meds.map(x=>['','medicine',x.name,x.barcode,priceLine(x)])];
  const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\n');
@@ -388,6 +416,7 @@ function boot(){
  auth.onAuthStateChanged(u=>{if(u){$('acct').textContent=u.email||'';showOnly('app');unsubscribe();subscribe()}else{unsubscribe();showOnly('login')}})}
 navigator.storage?.persist?.();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
+if(window.visualViewport){const chk=()=>document.body.classList.toggle('kb',window.innerHeight-visualViewport.height>140);visualViewport.addEventListener('resize',chk);chk()}
 boot();
 </script>
 </body>
