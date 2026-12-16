@@ -149,7 +149,7 @@ body.hide-save .savebar{display:none}
   <div class="grid"><div><label>ຕົ້ນທຶນ (ກີບ)</label><input id="medCost" class="m" inputmode="numeric" placeholder="0" autocomplete="off"></div><div><label>ຕົ້ນທຶນຕໍ່ຫົວໜ່ວຍ</label><input id="medCostUnit" list="ul4" value="ແພັກ" autocomplete="off"></div></div>
   <label>ວັນໝົດອາຍຸ</label><input id="medExpiry" type="date">
   <label>ຮູບພາບ</label>
-  <div style="display:flex;gap:12px;align-items:center"><img id="medImgPrev" alt="" hidden style="width:84px;height:84px;object-fit:cover;border-radius:14px;border:1px solid var(--line)"><div style="flex:1"><input id="medImgFile" type="file" accept="image/*" style="padding:10px"><button type="button" class="secondary" id="medImgDel" hidden style="margin-top:6px">ເອົາຮູບອອກ</button></div></div>
+  <div style="display:flex;gap:12px;align-items:center"><img id="medImgPrev" alt="" hidden style="width:84px;height:84px;object-fit:cover;border-radius:14px;border:1px solid var(--line)"><div style="flex:1"><input id="medImgFile" type="file" accept="image/*" capture="environment" hidden><input id="medImgGal" type="file" accept="image/*" hidden><div class="grid"><button type="button" class="primary" id="medImgCam" style="margin-top:0;padding:12px">📷 ຖ່າຍຮູບ</button><button type="button" class="secondary" id="medImgPick">ເລືອກຮູບ</button></div><button type="button" class="secondary" id="medImgDel" hidden style="margin-top:6px">ເອົາຮູບອອກ</button></div></div>
   <h3 style="margin-top:16px">ລາຄາ (ບໍ່ໃສ່ກໍໄດ້ · ປ່ຽນຫົວໜ່ວຍເອງໄດ້)</h3>
   <div class="grid">
    <div class="metric" style="padding:11px"><small style="font-weight:700">1. ລາຄາຂາຍຍ່ອຍ</small><label style="margin:8px 0 4px">ຫົວໜ່ວຍ</label><input id="unit1" list="ul1" value="ເມັດ" autocomplete="off" style="padding:10px"><datalist id="ul1"><option value="ເມັດ"><option value="ແຄບຊູນ"><option value="ຊອງ"><option value="ຂວດ"><option value="ຫຼອດ"><option value="ອັນ"></datalist><label style="margin:8px 0 4px">ລາຄາ (ກີບ)</label><input id="price1" class="m" inputmode="numeric" placeholder="0" autocomplete="off" style="padding:10px"></div>
@@ -188,7 +188,7 @@ body.hide-save .savebar{display:none}
 <section id="history" class="tab hidden">
  <div class="panel"><h2>ປະຫວັດລາຍການ</h2><label>ກອງຕາມວັນທີ</label><input id="historyDate" type="date"><div id="historyList" style="margin-top:10px"></div><button class="secondary" id="exportCsv" style="width:100%;margin-top:12px">ສົ່ງອອກຂໍ້ມູນ CSV</button></div>
 </section>
-<footer id="ver">ລຸ້ນ 46</footer>
+<footer id="ver">ລຸ້ນ 47</footer>
 </main>
 <div class="bottom-dock" id="bottomDock">
   <button class="dock-item active" data-dock="sale"><span>＋</span><small>ຂາຍ</small></button>
@@ -270,7 +270,9 @@ const UDEF={1:'ເມັດ',2:'ແຜງ',3:'ກັບ',4:'ແພັກ'};
 let medImg='';
 function setImg(d){medImg=d||'';$('medImgPrev').hidden=!medImg;if(medImg)$('medImgPrev').src=medImg;$('medImgDel').hidden=!medImg}
 $('medImgDel').onclick=()=>{setImg('');$('medImgFile').value=''};
-$('medImgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);setImg(c.toDataURL('image/jpeg',.72))};im.onerror=()=>say('ອ່ານຮູບບໍ່ໄດ້',true);im.src=r.result};r.readAsDataURL(f)};
+$('medImgCam').onclick=()=>$('medImgFile').click();$('medImgPick').onclick=()=>$('medImgGal').click();
+const onImg=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);setImg(c.toDataURL('image/jpeg',.72))};im.onerror=()=>say('ອ່ານຮູບບໍ່ໄດ້',true);im.src=r.result};r.readAsDataURL(f);e.target.value=''};
+$('medImgFile').onchange=onImg;$('medImgGal').onchange=onImg;
 const expInfo=m=>{if(!m.expiry)return '';const d=Math.ceil((new Date(m.expiry+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);return d<0?`<span style="color:var(--red);font-weight:700">ໝົດອາຍຸແລ້ວ ${esc(m.expiry)}</span>`:d<=90?`<span style="color:#c07a00;font-weight:700">ໝົດອາຍຸ ${esc(m.expiry)} (ອີກ ${d} ວັນ)</span>`:'ໝົດອາຍຸ '+esc(m.expiry)};
 const clearMed=()=>{Object.keys(MF).forEach(id=>$(id).value='');$('medCost').value='';$('medCostUnit').value='ແພັກ';$('medExpiry').value='';$('medImgFile').value='';setImg('');for(let i=1;i<=4;i++){$('unit'+i).value=UDEF[i];$('price'+i).value=''}};
 const priceLine=m=>[1,2,3,4].filter(i=>m['price'+i]>0).map(i=>(i>2?'ສົ່ງ ':'')+(m['unit'+i]||UDEF[i])+' '+Number(m['price'+i]).toLocaleString('en-US')).join(' · ');
