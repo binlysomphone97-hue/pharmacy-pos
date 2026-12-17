@@ -67,8 +67,8 @@ footer{text-align:center;color:#94a3b8;font-size:13px;padding:10px 0 20px}
 .savebar{position:fixed;left:0;right:0;bottom:calc(var(--dock) + env(safe-area-inset-bottom));z-index:9;display:grid;grid-template-columns:1.35fr 1fr;gap:10px;padding:10px 14px;background:#ffffffee;border-top:1px solid var(--line);backdrop-filter:blur(12px);max-width:820px;margin:auto}
 .savebar .primary{margin-top:0;padding:15px 8px;font-size:18px}
 .savebar #saveSaleDebt{background:var(--amb);box-shadow:0 6px 16px #e08a0040}
-#sbAmt{display:none;grid-column:1/-1;justify-content:space-between;align-items:center;background:var(--accl);border-radius:14px;padding:8px 14px}#sbAmt span{color:var(--muted);font-size:14px}#sbAmt b{font-size:28px;color:var(--accd)}body.kb #sbAmt{display:flex}
-body.kb .bottom-dock{display:none}body.kb .savebar{bottom:0}
+#sbAmt{display:none;grid-column:1/-1;justify-content:space-between;align-items:center;background:var(--accl);border-radius:14px;padding:8px 14px}#sbAmt span{color:var(--muted);font-size:14px}#sbAmt b{font-size:28px;color:var(--accd)}body.kb.typing #amtBox{position:fixed;left:0;right:0;bottom:var(--kbh,0px);z-index:12;background:#fff;padding:6px 14px 10px;border-top:1px solid var(--line);box-shadow:0 -8px 24px #0f172a14}body.kb.typing #amtBox label{margin:2px 0 4px}body.kb.typing #amtBox input{padding:10px 14px;font-size:30px}body.kb.typing .savebar{display:none}
+body.kb .bottom-dock{display:none}body.kb .savebar{bottom:var(--kbh,0px)}
 #saleAmount{font-size:34px;font-weight:800;padding:16px 16px;letter-spacing:.3px}#saleAmount::placeholder{font-size:17px;font-weight:500;letter-spacing:0;color:#94a3b8}
 body.hide-save .savebar{display:none}
 #sale{padding-bottom:70px}
@@ -132,12 +132,12 @@ body.hide-save .savebar{display:none}
   <h2>ບັນທຶກການຂາຍ</h2>
   <label>ວັນທີ</label><input id="saleDate" type="date">
   <label>ປະເພດລາຍຮັບ</label><div class="chips" id="catChips"></div><select id="saleCat" hidden><option value="ຂາຍຢາ">ຂາຍຢາ</option><option value="ນ້ຳຫົວເສືອ">ນ້ຳຫົວເສືອ</option><option value="ນ້ຳດາວ">ນ້ຳດາວ</option><option value="ນ້ຳ Amazing">ນ້ຳ Amazing</option></select>
-  <label>ຈຳນວນເງິນ (ກີບ)</label><input id="saleAmount" class="m" inputmode="numeric" enterkeyhint="done" placeholder="ໃສ່ຍອດເງິນ ແລ້ວກົດ Done" autocomplete="off">
+  <div id="amtWrap"><div id="amtBox"><label>ຈຳນວນເງິນ (ກີບ)</label><input id="saleAmount" class="m" inputmode="numeric" enterkeyhint="done" placeholder="ໃສ່ຍອດເງິນ ແລ້ວກົດ Done" autocomplete="off"></div></div>
   <div class="amounts"><button type="button" data-amount="5000">5,000</button><button type="button" data-amount="10000">10,000</button><button type="button" data-amount="20000">20,000</button><button type="button" data-amount="50000">50,000</button><button type="button" data-amount="100000">100,000</button></div>
   <label>ໝາຍເຫດ (ຖ້າມີ)</label><input id="saleNote" placeholder="ບໍ່ຈຳເປັນ" autocomplete="off">
   <label>ຊື່ລູກຄ້າ (ໃສ່ສະເພາະຕອນຕິດໜີ້)</label><input id="saleCustomer" list="custlist" placeholder="ຊື່ລູກຄ້າທີ່ຕິດໜີ້" autocomplete="off"><datalist id="custlist"></datalist>
  </div>
- <div class="savebar" id="savebar"><div id="sbAmt"><span>ຍອດເງິນ</span><b id="sbVal">0</b></div><button class="primary" id="saveSale">ບັນທຶກ</button><button class="primary" id="saveSaleDebt">ຕິດໜີ້</button></div>
+ <div class="savebar" id="savebar"><button class="primary" id="saveSale">ບັນທຶກ</button><button class="primary" id="saveSaleDebt">ຕິດໜີ້</button></div>
  <div class="panel"><h2>ຍອດຂາຍມື້ນີ້</h2><div class="cards" id="todaySales"></div><div id="todayList" style="margin-top:8px"></div></div>
 </section>
 
@@ -194,7 +194,7 @@ body.hide-save .savebar{display:none}
 <section id="history" class="tab hidden">
  <div class="panel"><h2>ປະຫວັດລາຍການ</h2><label>ກອງຕາມວັນທີ</label><input id="historyDate" type="date"><div id="historyList" style="margin-top:10px"></div><button class="secondary" id="exportCsv" style="width:100%;margin-top:12px">ສົ່ງອອກຂໍ້ມູນ CSV</button></div>
 </section>
-<footer id="ver">ລຸ້ນ 49</footer>
+<footer id="ver">ລຸ້ນ 51</footer>
 </main>
 <div id="medForm">
  <div class="mf-head"><h2 id="medFormTitle">ເພີ່ມຢາໃໝ່</h2><button class="x" id="medFormClose" type="button" aria-label="ປິດ">✕</button></div>
@@ -261,7 +261,7 @@ simpleSave($('savePurchase'),'purchase','purchaseDate','purchaseCat','purchaseAm
 simpleSave($('saveExpense'),'expense','expenseDate','expenseCat','expenseAmount','expenseNote','ບັນທຶກລາຍຈ່າຍແລ້ວ');
 function saveNormal(keep){const amt=nv($('saleAmount')),d=$('saleDate').value;if(!(amt>0))return say('ໃສ່ຈຳນວນເງິນກ່ອນ',true);if(!d)return say('ເລືອກວັນທີ',true);
  put('ledger',newId('ledger'),{type:'sale',date:d,category:$('saleCat').value,amount:amt,note:$('saleNote').value.trim(),at:Date.now()});
- $('saleAmount').value='';$('sbVal').textContent='0 ກີບ';$('saleNote').value='';say('ບັນທຶກແລ້ວ '+fmt(amt)+' ✓');if(!keep)$('saleAmount').blur()}
+ $('saleAmount').value='';$('saleNote').value='';say('ບັນທຶກແລ້ວ '+fmt(amt)+' ✓');if(!keep)$('saleAmount').blur()}
 $('saveSale').onclick=()=>saveNormal(false);
 /* the keyboard's Done/Enter key saves and stays ready for the next amount */
 $('saleAmount').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveNormal(true)}});
@@ -269,11 +269,10 @@ $('saveSaleDebt').onclick=()=>{const customer=$('saleCustomer').value.trim();
  if(!customer)return say('ໃສ່ຊື່ລູກຄ້າທີ່ຕິດໜີ້ກ່ອນ',true);const amt=nv($('saleAmount'));if(!(amt>0))return say('ໃສ່ຈຳນວນເງິນ',true);const l=[{cat:$('saleCat').value,amount:amt,note:$('saleNote').value.trim()}];
  const old=debts.find(x=>x.customer===customer&&x.phone);
  put('credits',newId('credits'),{date:$('saleDate').value||today(),customer,phone:old?old.phone:'',amount:l.reduce((a,x)=>a+x.amount,0),note:l.map(x=>x.cat+(x.note?' '+x.note:'')+(l.length>1?' '+x.amount.toLocaleString('en-US'):'')).join(', '),at:Date.now()});
- $('saleAmount').value='';$('sbVal').textContent='0 ກີບ';$('saleNote').value='';$('saleCustomer').value='';$('saleAmount').blur();say('ບັນທຶກຕິດໜີ້ '+customer+' ແລ້ວ ✓')};
+ $('saleAmount').value='';$('saleNote').value='';$('saleCustomer').value='';$('saleAmount').blur();say('ບັນທຶກຕິດໜີ້ '+customer+' ແລ້ວ ✓')};
 document.querySelectorAll('[data-amount]').forEach(b=>b.onclick=()=>{$('saleAmount').value=String(nv($('saleAmount'))+Number(b.dataset.amount));fmtInput($('saleAmount'))});
 function drawCatChips(){const sel=$('saleCat');$('catChips').innerHTML=[...sel.options].map(o=>`<button type="button" data-cat="${esc(o.value)}"${o.value===sel.value?' class="on"':''}>${esc(o.value)}</button>`).join('')}
 $('catChips').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){$('saleCat').value=b.dataset.cat;drawCatChips()}};drawCatChips();
-$('saleAmount').addEventListener('input',()=>{$('sbVal').textContent=($('saleAmount').value||'0')+' ກີບ'});
 /* debts */
 $('saveDebt').onclick=()=>{const customer=$('debtCustomer').value.trim(),amount=nv($('debtAmount'));
  if(!customer)return say('ກະລຸນາໃສ່ຊື່ລູກຄ້າ',true);if(!$('debtDate').value||!(amount>0))return say('ກະລຸນາກວດວັນທີ ແລະ ຈຳນວນເງິນ',true);
@@ -469,7 +468,8 @@ function boot(){
  auth.onAuthStateChanged(u=>{if(u){$('acct').textContent=u.email||'';showOnly('app');unsubscribe();subscribe()}else{unsubscribe();showOnly('login')}})}
 navigator.storage?.persist?.();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
-if(window.visualViewport){const chk=()=>document.body.classList.toggle('kb',window.innerHeight-visualViewport.height>140);visualViewport.addEventListener('resize',chk);chk()}
+if(window.visualViewport){const vv=visualViewport,chk=()=>{const h=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));document.documentElement.style.setProperty('--kbh',h+'px');document.body.classList.toggle('kb',h>140||(window.innerHeight-vv.height)>140)};vv.addEventListener('resize',chk);vv.addEventListener('scroll',chk);chk()}
+(()=>{const inp=$('saleAmount'),w=$('amtWrap');inp.addEventListener('focus',()=>{w.style.minHeight=w.offsetHeight+'px';document.body.classList.add('typing')});inp.addEventListener('blur',()=>{document.body.classList.remove('typing');w.style.minHeight=''})})();
 boot();
 </script>
 </body>
