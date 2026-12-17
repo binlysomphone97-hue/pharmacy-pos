@@ -67,6 +67,7 @@ footer{text-align:center;color:#94a3b8;font-size:13px;padding:10px 0 20px}
 .savebar{position:fixed;left:0;right:0;bottom:calc(var(--dock) + env(safe-area-inset-bottom));z-index:9;display:grid;grid-template-columns:1.35fr 1fr;gap:10px;padding:10px 14px;background:#ffffffee;border-top:1px solid var(--line);backdrop-filter:blur(12px);max-width:820px;margin:auto}
 .savebar .primary{margin-top:0;padding:15px 8px;font-size:18px}
 .savebar #saveSaleDebt{background:var(--amb);box-shadow:0 6px 16px #e08a0040}
+#sbAmt{display:none;grid-column:1/-1;justify-content:space-between;align-items:center;background:var(--accl);border-radius:14px;padding:8px 14px}#sbAmt span{color:var(--muted);font-size:14px}#sbAmt b{font-size:28px;color:var(--accd)}body.kb #sbAmt{display:flex}
 body.kb .bottom-dock{display:none}body.kb .savebar{bottom:0}
 #saleAmount{font-size:34px;font-weight:800;padding:16px 16px;letter-spacing:.3px}#saleAmount::placeholder{font-size:17px;font-weight:500;letter-spacing:0;color:#94a3b8}
 body.hide-save .savebar{display:none}
@@ -136,7 +137,7 @@ body.hide-save .savebar{display:none}
   <label>ໝາຍເຫດ (ຖ້າມີ)</label><input id="saleNote" placeholder="ບໍ່ຈຳເປັນ" autocomplete="off">
   <label>ຊື່ລູກຄ້າ (ໃສ່ສະເພາະຕອນຕິດໜີ້)</label><input id="saleCustomer" list="custlist" placeholder="ຊື່ລູກຄ້າທີ່ຕິດໜີ້" autocomplete="off"><datalist id="custlist"></datalist>
  </div>
- <div class="savebar" id="savebar"><button class="primary" id="saveSale">ບັນທຶກ</button><button class="primary" id="saveSaleDebt">ຕິດໜີ້</button></div>
+ <div class="savebar" id="savebar"><div id="sbAmt"><span>ຍອດເງິນ</span><b id="sbVal">0</b></div><button class="primary" id="saveSale">ບັນທຶກ</button><button class="primary" id="saveSaleDebt">ຕິດໜີ້</button></div>
  <div class="panel"><h2>ຍອດຂາຍມື້ນີ້</h2><div class="cards" id="todaySales"></div><div id="todayList" style="margin-top:8px"></div></div>
 </section>
 
@@ -193,7 +194,7 @@ body.hide-save .savebar{display:none}
 <section id="history" class="tab hidden">
  <div class="panel"><h2>ປະຫວັດລາຍການ</h2><label>ກອງຕາມວັນທີ</label><input id="historyDate" type="date"><div id="historyList" style="margin-top:10px"></div><button class="secondary" id="exportCsv" style="width:100%;margin-top:12px">ສົ່ງອອກຂໍ້ມູນ CSV</button></div>
 </section>
-<footer id="ver">ລຸ້ນ 48</footer>
+<footer id="ver">ລຸ້ນ 49</footer>
 </main>
 <div id="medForm">
  <div class="mf-head"><h2 id="medFormTitle">ເພີ່ມຢາໃໝ່</h2><button class="x" id="medFormClose" type="button" aria-label="ປິດ">✕</button></div>
@@ -260,7 +261,7 @@ simpleSave($('savePurchase'),'purchase','purchaseDate','purchaseCat','purchaseAm
 simpleSave($('saveExpense'),'expense','expenseDate','expenseCat','expenseAmount','expenseNote','ບັນທຶກລາຍຈ່າຍແລ້ວ');
 function saveNormal(keep){const amt=nv($('saleAmount')),d=$('saleDate').value;if(!(amt>0))return say('ໃສ່ຈຳນວນເງິນກ່ອນ',true);if(!d)return say('ເລືອກວັນທີ',true);
  put('ledger',newId('ledger'),{type:'sale',date:d,category:$('saleCat').value,amount:amt,note:$('saleNote').value.trim(),at:Date.now()});
- $('saleAmount').value='';$('saleNote').value='';say('ບັນທຶກແລ້ວ '+fmt(amt)+' ✓');if(!keep)$('saleAmount').blur()}
+ $('saleAmount').value='';$('sbVal').textContent='0 ກີບ';$('saleNote').value='';say('ບັນທຶກແລ້ວ '+fmt(amt)+' ✓');if(!keep)$('saleAmount').blur()}
 $('saveSale').onclick=()=>saveNormal(false);
 /* the keyboard's Done/Enter key saves and stays ready for the next amount */
 $('saleAmount').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveNormal(true)}});
@@ -268,10 +269,11 @@ $('saveSaleDebt').onclick=()=>{const customer=$('saleCustomer').value.trim();
  if(!customer)return say('ໃສ່ຊື່ລູກຄ້າທີ່ຕິດໜີ້ກ່ອນ',true);const amt=nv($('saleAmount'));if(!(amt>0))return say('ໃສ່ຈຳນວນເງິນ',true);const l=[{cat:$('saleCat').value,amount:amt,note:$('saleNote').value.trim()}];
  const old=debts.find(x=>x.customer===customer&&x.phone);
  put('credits',newId('credits'),{date:$('saleDate').value||today(),customer,phone:old?old.phone:'',amount:l.reduce((a,x)=>a+x.amount,0),note:l.map(x=>x.cat+(x.note?' '+x.note:'')+(l.length>1?' '+x.amount.toLocaleString('en-US'):'')).join(', '),at:Date.now()});
- $('saleAmount').value='';$('saleNote').value='';$('saleCustomer').value='';$('saleAmount').blur();say('ບັນທຶກຕິດໜີ້ '+customer+' ແລ້ວ ✓')};
+ $('saleAmount').value='';$('sbVal').textContent='0 ກີບ';$('saleNote').value='';$('saleCustomer').value='';$('saleAmount').blur();say('ບັນທຶກຕິດໜີ້ '+customer+' ແລ້ວ ✓')};
 document.querySelectorAll('[data-amount]').forEach(b=>b.onclick=()=>{$('saleAmount').value=String(nv($('saleAmount'))+Number(b.dataset.amount));fmtInput($('saleAmount'))});
 function drawCatChips(){const sel=$('saleCat');$('catChips').innerHTML=[...sel.options].map(o=>`<button type="button" data-cat="${esc(o.value)}"${o.value===sel.value?' class="on"':''}>${esc(o.value)}</button>`).join('')}
 $('catChips').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){$('saleCat').value=b.dataset.cat;drawCatChips()}};drawCatChips();
+$('saleAmount').addEventListener('input',()=>{$('sbVal').textContent=($('saleAmount').value||'0')+' ກີບ'});
 /* debts */
 $('saveDebt').onclick=()=>{const customer=$('debtCustomer').value.trim(),amount=nv($('debtAmount'));
  if(!customer)return say('ກະລຸນາໃສ່ຊື່ລູກຄ້າ',true);if(!$('debtDate').value||!(amount>0))return say('ກະລຸນາກວດວັນທີ ແລະ ຈຳນວນເງິນ',true);
@@ -380,7 +382,8 @@ const sumOf=(l,t)=>l.filter(x=>x.type===t).reduce((a,x)=>a+x.amount,0);
 const metric=(l,v,det)=>`<div class="metric"${det?` data-det="${esc(det)}"`:''}><small>${esc(l)}${det?' ›':''}</small><strong>${fmt(v)}</strong></div>`;
 const SALECATS=['ຂາຍຢາ','ນ້ຳຫົວເສືອ','ນ້ຳດາວ','ນ້ຳ Amazing'];
 const NAMES={sale:'ຂາຍ',purchase:'ຊື້ເຂົ້າ',expense:'ລາຍຈ່າຍ'};
-const rowHtml=x=>`<div class="item"><div><b>${esc(x.category)}</b><small>${NAMES[x.type]} · ${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="del" data-rdel="${esc(x.id)}" aria-label="ລຶບ">✕</button></div></div>`;
+const tm=x=>{if(!x.at)return '';const d=new Date(x.at);return ' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const rowHtml=x=>`<div class="item"><div><b>${esc(x.category)}</b><small>${NAMES[x.type]} · ${esc(x.date)}${tm(x)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="del" data-rdel="${esc(x.id)}" aria-label="ລຶບ">✕</button></div></div>`;
 const newest=(l)=>l.slice().sort((a,b)=>(b.at||0)-(a.at||0));
 function renderDebts(){
  const open=debts.filter(d=>balanceForDebt(d.id)>0);
@@ -411,16 +414,16 @@ function render(){
  drawDetail(m,r);
  const d=$('historyDate').value||t,h=newest(records.filter(x=>x.date===d));
  const hd=debts.filter(x=>x.date===d),hr=repays.filter(x=>x.date===d);
- $('historyList').innerHTML=(h.map(rowHtml).join('')+hd.map(x=>`<div class="item"><div><b>${esc(x.customer)}</b><small>ຕິດໜີ້ · ${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}</div></div>`).join('')+hr.map(x=>{const c=debts.find(y=>y.id===x.debtId);return `<div class="item"><div><b>${esc(c?c.customer:'-')}</b><small>ຈ່າຍໜີ້ຄືນ · ${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="del" data-pdel="${esc(x.id)}" aria-label="ລຶບ">✕</button></div></div>`}).join(''))||'<p class="note">ບໍ່ມີລາຍການໃນວັນນີ້</p>'}
+ $('historyList').innerHTML=(h.map(rowHtml).join('')+hd.map(x=>`<div class="item"><div><b>${esc(x.customer)}</b><small>ຕິດໜີ້ · ${esc(x.date)}${tm(x)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}</div></div>`).join('')+hr.map(x=>{const c=debts.find(y=>y.id===x.debtId);return `<div class="item"><div><b>${esc(c?c.customer:'-')}</b><small>ຈ່າຍໜີ້ຄືນ · ${esc(x.date)}${tm(x)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="del" data-pdel="${esc(x.id)}" aria-label="ລຶບ">✕</button></div></div>`}).join(''))||'<p class="note">ບໍ່ມີລາຍການໃນວັນນີ້</p>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(b&&confirm('ຢືນຢັນລຶບລາຍການນີ້?'))del('ledger',b.dataset.rdel);
  const p=e.target.closest('[data-pdel]');if(p&&confirm('ລຶບການຈ່າຍຄືນນີ້?'))del('repays',p.dataset.pdel)});
 let det=null;
 const TNAME={sale:'ລາຍຮັບ',purchase:'ຊື້ເຂົ້າ',expense:'ລາຍຈ່າຍ',debt:'ຂາຍຕິດໜີ້ໃໝ່',repay:'ເກັບໜີ້ຄືນ'};
 function drawDetail(m,r){let w=$('detModal');if(!det){if(w)w.remove();return}
  const [ty,cat]=det;let rows='';
- if(ty==='debt')rows=debts.filter(x=>x.date.startsWith(m)).sort((a,b)=>a.date<b.date?1:-1).map(x=>`<div class="item"><div><b>${esc(x.customer)}</b><small>${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="del" data-ddel2="${esc(x.id)}">✕</button></div></div>`).join('');
- else if(ty==='repay')rows=repays.filter(x=>x.date.startsWith(m)).sort((a,b)=>a.date<b.date?1:-1).map(x=>{const c=debts.find(y=>y.id===x.debtId);return `<div class="item"><div><b>${esc(c?c.customer:'-')}</b><small>${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="del" data-pdel="${esc(x.id)}">✕</button></div></div>`}).join('');
- else rows=r.filter(x=>x.type===ty&&(!cat||x.category===cat)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0)).map(x=>`<div class="item"><div><b>${esc(x.category)}</b><small>${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="secondary" data-edit="${esc(x.id)}" style="padding:7px 12px;margin-left:8px">✎</button><button class="del" data-rdel="${esc(x.id)}">✕</button></div></div>`).join('');
+ if(ty==='debt')rows=debts.filter(x=>x.date.startsWith(m)).sort((a,b)=>a.date<b.date?1:-1).map(x=>`<div class="item"><div><b>${esc(x.customer)}</b><small>${esc(x.date)}${tm(x)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="del" data-ddel2="${esc(x.id)}">✕</button></div></div>`).join('');
+ else if(ty==='repay')rows=repays.filter(x=>x.date.startsWith(m)).sort((a,b)=>a.date<b.date?1:-1).map(x=>{const c=debts.find(y=>y.id===x.debtId);return `<div class="item"><div><b>${esc(c?c.customer:'-')}</b><small>${esc(x.date)}${tm(x)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="del" data-pdel="${esc(x.id)}">✕</button></div></div>`}).join('');
+ else rows=r.filter(x=>x.type===ty&&(!cat||x.category===cat)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0)).map(x=>`<div class="item"><div><b>${esc(x.category)}</b><small>${esc(x.date)}${tm(x)}${x.note?' · '+esc(x.note):''}</small></div><div class="money">${fmt(x.amount)}<button class="secondary" data-edit="${esc(x.id)}" style="padding:7px 12px;margin-left:8px">✎</button><button class="del" data-rdel="${esc(x.id)}">✕</button></div></div>`).join('');
  if(!w){w=document.createElement('div');w.id='detModal';w.className='modal';w.innerHTML='<div class="sheet"><div class="sheethead"><h2 id="detTitle"></h2><button class="x" id="detClose" aria-label="ປິດ">✕</button></div><div id="detBody"></div><p class="note">ກົດ ✎ ເພື່ອແກ້ໄຂ, ✕ ເພື່ອລຶບ</p></div>';document.body.appendChild(w);w.onclick=e=>{if(e.target===w){det=null;w.remove()}}}
  $('detTitle').textContent=TNAME[ty]+(cat?' · '+cat:'');$('detBody').innerHTML=rows||'<p class="note">ບໍ່ມີລາຍການ</p>'}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-det]');if(d){const [ty,cat]=d.dataset.det.split('|');det=[ty,cat];render();return}
