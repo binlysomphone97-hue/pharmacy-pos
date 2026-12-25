@@ -56,6 +56,8 @@ input[type=file]{padding:10px}
 .item:last-child{border:0}.item small{display:block;color:var(--muted);margin-top:2px;font-size:14px}.item>div{min-width:0}
 .item b{font-weight:700}
 .metric.big{grid-column:1/-1;background:var(--accl);border-color:#bfe8d8}.metric.big small{font-size:15px;font-weight:700;color:var(--ink2)}.metric.big strong{font-size:36px;letter-spacing:-.5px}
+.totalbar{display:flex;justify-content:space-between;align-items:center;background:var(--accl);border:1px solid #bfe8d8;border-radius:16px;padding:12px 16px}.totalbar span{font-size:15px;font-weight:700;color:var(--ink2)}.totalbar b{font-size:30px;color:#0a8f5c;letter-spacing:-.5px}
+#saleDate{padding:8px 12px;font-size:15px;border-radius:12px}
 .c-in{color:#0a8f5c}.c-out{color:#dc2626}.c-debt{color:#d97706}.c-back{color:#2563eb}
 .money{font-weight:800;white-space:nowrap;color:var(--ink)}
 .del{border:0;background:var(--redl);color:var(--red);border-radius:10px;padding:8px 12px;margin-left:8px;font:inherit;font-size:15px}
@@ -131,8 +133,8 @@ body.hide-save .savebar{display:none}
 <main>
 <section id="sale" class="tab">
  <div class="panel">
-  <h2>ບັນທຶກການຂາຍ</h2>
-  <label>ວັນທີ</label><input id="saleDate" type="date">
+  <div id="todayTotal" class="totalbar"></div>
+  <label style="margin-top:12px">ວັນທີ</label><input id="saleDate" type="date">
   <label>ປະເພດລາຍຮັບ</label><div class="chips" id="catChips"></div><select id="saleCat" hidden><option value="ຂາຍຢາ">ຂາຍຢາ</option><option value="ນ້ຳຫົວເສືອ">ນ້ຳຫົວເສືອ</option><option value="ນ້ຳດາວ">ນ້ຳດາວ</option><option value="ນ້ຳ Amazing">ນ້ຳ Amazing</option></select>
   <div id="amtWrap"><div id="amtBox"><label>ຈຳນວນເງິນ (ກີບ)</label><input id="saleAmount" class="m" inputmode="numeric" enterkeyhint="done" placeholder="ໃສ່ຍອດເງິນ ແລ້ວກົດ Done" autocomplete="off"></div></div>
   <div class="amounts"><button type="button" data-amount="5000">5,000</button><button type="button" data-amount="10000">10,000</button><button type="button" data-amount="20000">20,000</button><button type="button" data-amount="50000">50,000</button><button type="button" data-amount="100000">100,000</button></div>
@@ -196,7 +198,7 @@ body.hide-save .savebar{display:none}
 <section id="history" class="tab hidden">
  <div class="panel"><h2>ປະຫວັດລາຍການ</h2><label>ກອງຕາມວັນທີ</label><input id="historyDate" type="date"><div id="historyList" style="margin-top:10px"></div><button class="secondary" id="exportCsv" style="width:100%;margin-top:12px">ສົ່ງອອກຂໍ້ມູນ CSV</button></div>
 </section>
-<footer id="ver">ລຸ້ນ 52</footer>
+<footer id="ver">ລຸ້ນ 53</footer>
 </main>
 <div id="medForm">
  <div class="mf-head"><h2 id="medFormTitle">ເພີ່ມຢາໃໝ່</h2><button class="x" id="medFormClose" type="button" aria-label="ປິດ">✕</button></div>
@@ -263,15 +265,16 @@ simpleSave($('savePurchase'),'purchase','purchaseDate','purchaseCat','purchaseAm
 simpleSave($('saveExpense'),'expense','expenseDate','expenseCat','expenseAmount','expenseNote','ບັນທຶກລາຍຈ່າຍແລ້ວ');
 function saveNormal(keep){const amt=nv($('saleAmount')),d=$('saleDate').value;if(!(amt>0))return say('ໃສ່ຈຳນວນເງິນກ່ອນ',true);if(!d)return say('ເລືອກວັນທີ',true);
  put('ledger',newId('ledger'),{type:'sale',date:d,category:$('saleCat').value,amount:amt,note:$('saleNote').value.trim(),at:Date.now()});
- $('saleAmount').value='';$('saleNote').value='';say('ບັນທຶກແລ້ວ '+fmt(amt)+' ✓');if(!keep)$('saleAmount').blur()}
+ $('saleAmount').value='';$('saleNote').value='';resetCat();say('ບັນທຶກແລ້ວ '+fmt(amt)+' ✓');if(!keep)$('saleAmount').blur()}
 $('saveSale').onclick=()=>saveNormal(false);
 /* the keyboard's Done/Enter key saves and stays ready for the next amount */
 $('saleAmount').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveNormal(true)}});
+function resetCat(){$('saleCat').selectedIndex=0;drawCatChips()}
 $('saveSaleDebt').onclick=()=>{const customer=$('saleCustomer').value.trim();
  if(!customer)return say('ໃສ່ຊື່ລູກຄ້າທີ່ຕິດໜີ້ກ່ອນ',true);const amt=nv($('saleAmount'));if(!(amt>0))return say('ໃສ່ຈຳນວນເງິນ',true);const l=[{cat:$('saleCat').value,amount:amt,note:$('saleNote').value.trim()}];
  const old=debts.find(x=>x.customer===customer&&x.phone);
  put('credits',newId('credits'),{date:$('saleDate').value||today(),customer,phone:old?old.phone:'',amount:l.reduce((a,x)=>a+x.amount,0),note:l.map(x=>x.cat+(x.note?' '+x.note:'')+(l.length>1?' '+x.amount.toLocaleString('en-US'):'')).join(', '),at:Date.now()});
- $('saleAmount').value='';$('saleNote').value='';$('saleCustomer').value='';$('saleAmount').blur();say('ບັນທຶກຕິດໜີ້ '+customer+' ແລ້ວ ✓')};
+ $('saleAmount').value='';$('saleNote').value='';$('saleCustomer').value='';resetCat();$('saleAmount').blur();say('ບັນທຶກຕິດໜີ້ '+customer+' ແລ້ວ ✓')};
 document.querySelectorAll('[data-amount]').forEach(b=>b.onclick=()=>{$('saleAmount').value=String(nv($('saleAmount'))+Number(b.dataset.amount));fmtInput($('saleAmount'))});
 function drawCatChips(){const sel=$('saleCat');$('catChips').innerHTML=[...sel.options].map(o=>`<button type="button" data-cat="${esc(o.value)}"${o.value===sel.value?' class="on"':''}>${esc(o.value)}</button>`).join('')}
 $('catChips').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){$('saleCat').value=b.dataset.cat;drawCatChips()}};drawCatChips();
@@ -404,6 +407,7 @@ function render(){
  renderDebts();renderMeds();$('custlist').innerHTML=[...new Set(debts.map(d=>d.customer))].map(c=>`<option value="${esc(c)}">`).join('');
  const t=today(),tr=records.filter(x=>x.date===t);
  $('todaySales').innerHTML=SALECATS.map(c=>metric(c,tr.filter(x=>x.type==='sale'&&x.category===c).reduce((a,x)=>a+x.amount,0))).join('')+metric('ລວມຂາຍມື້ນີ້',sumOf(tr,'sale'),'sale|',1);
+ $('todayTotal').innerHTML='<span>ລວມຂາຍມື້ນີ້</span><b>+'+fmt(sumOf(tr,'sale'))+'</b>';
  $('todayList').innerHTML=newest(tr.filter(x=>x.type==='sale')).slice(0,8).map(rowHtml).join('');
  $('purchaseList').innerHTML=newest(records.filter(x=>x.type==='purchase')).slice(0,8).map(rowHtml).join('')||'<p class="note">ຍັງບໍ່ມີ</p>';
  $('expenseList').innerHTML=newest(records.filter(x=>x.type==='expense')).slice(0,8).map(rowHtml).join('')||'<p class="note">ຍັງບໍ່ມີ</p>';
