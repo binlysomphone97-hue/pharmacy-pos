@@ -198,7 +198,7 @@ body.hide-save .savebar{display:none}
 <section id="history" class="tab hidden">
  <div class="panel"><h2>ປະຫວັດລາຍການ</h2><label>ກອງຕາມວັນທີ</label><input id="historyDate" type="date"><div id="historyList" style="margin-top:10px"></div><button class="secondary" id="exportCsv" style="width:100%;margin-top:12px">ສົ່ງອອກຂໍ້ມູນ CSV</button></div>
 </section>
-<footer id="ver">ລຸ້ນ 53</footer>
+<footer id="ver">ລຸ້ນ 54</footer>
 </main>
 <div id="medForm">
  <div class="mf-head"><h2 id="medFormTitle">ເພີ່ມຢາໃໝ່</h2><button class="x" id="medFormClose" type="button" aria-label="ປິດ">✕</button></div>
@@ -406,7 +406,7 @@ function render(){
  if(!ready)return;
  renderDebts();renderMeds();$('custlist').innerHTML=[...new Set(debts.map(d=>d.customer))].map(c=>`<option value="${esc(c)}">`).join('');
  const t=today(),tr=records.filter(x=>x.date===t);
- $('todaySales').innerHTML=SALECATS.map(c=>metric(c,tr.filter(x=>x.type==='sale'&&x.category===c).reduce((a,x)=>a+x.amount,0))).join('')+metric('ລວມຂາຍມື້ນີ້',sumOf(tr,'sale'),'sale|',1);
+ $('todaySales').innerHTML=SALECATS.map(c=>metric(c,tr.filter(x=>x.type==='sale'&&x.category===c).reduce((a,x)=>a+x.amount,0))).join('');
  $('todayTotal').innerHTML='<span>ລວມຂາຍມື້ນີ້</span><b>+'+fmt(sumOf(tr,'sale'))+'</b>';
  $('todayList').innerHTML=newest(tr.filter(x=>x.type==='sale')).slice(0,8).map(rowHtml).join('');
  $('purchaseList').innerHTML=newest(records.filter(x=>x.type==='purchase')).slice(0,8).map(rowHtml).join('')||'<p class="note">ຍັງບໍ່ມີ</p>';
